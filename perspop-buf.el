@@ -36,6 +36,11 @@
 ;; All of these functions use the buffer names and get the buffer from
 ;; the names as needed.
 ;;
+;;  - perspop-buf-persp-switch
+;;  - perspop-buf-goto-buffer
+;;  - perspop-buf-goto-popper-buffers
+;;  - perspop-buf-goto-to-buffer-no-popper-bufs
+;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;; perspective and popper buffer selection functions.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -50,7 +55,7 @@
   "The same as persp-switch but with grid-select."
   (interactive)
   (let ((name (select-grid-posframe (persp-names)) ))
-    (when name 
+    (when name
       (persp-switch name))))
 
 (defun perspop-buf-list-buffers ()
@@ -92,7 +97,6 @@ is not alive."
 
 (defun perspop-buf-popper-buffers ()
   "Get a list of the Popper buffers in this popper group.
-
 Actually it is only grouped by perspective if the popper-group-function
 is popper-group-by-perspective."
   
