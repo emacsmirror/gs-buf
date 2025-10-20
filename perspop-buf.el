@@ -49,7 +49,9 @@
 (defun perspop-buf-persp-switch ()
   "The same as persp-switch but with grid-select."
   (interactive)
-  (persp-switch (select-grid-posframe (persp-names))))
+  (let ((name (select-grid-posframe (persp-names)) )
+        (when name 
+          (persp-switch name)))))
 
 (defun perspop-buf-list-buffers ()
   "List the buffers for the current perspective.
