@@ -1,12 +1,10 @@
 
-* Perspop-buf - Perspective buffer selection.
+* Gs-Fun - Fun with Grid-Select.
 
-And other things, in the name of  having fun with =Grid-select=.
+Having fun with useful and creative functions using =Grid-select=.
 
-This is a small set of functions using [[https://codeberg.org/ZeniesQis/grid-select.git][Grid-select]] to switch perspectives, and
-goto to buffers within the context of =Perspectives= and in conjunction with =Popper=.
-
-Possibly other things, like split-window...
+This is a small set of functions using [[https://codeberg.org/ZeniesQis/grid-select.git][Grid-select]] to create and switch
+perspectives, buffers, Popper buffers,  splitting windows,...
 
 ** Introduction
 
@@ -30,23 +28,23 @@ They are not ordered by recent use, but they still work well.
 
 ** +Four+, +Five+ Six functions, ...
 
-*** perspop-buf-persp-switch
+*** gs-fun-persp-switch
 
 A substitute for persp-switch that uses grid-select. It only shows
 active perspectives.
 
-*** perspop-buf-persp-switch+
+*** gs-fun-persp-switch+
 
 The same as above, but adds =Topics= and =Quick= items so that it is
 possible to open a topic, or create a quick topic from the persp-switch
 selection.
 
-*** perspop-buf-goto-buffer
+*** gs-fun-goto-buffer
 
 A perspective buffer select-grid.  Ordered such that the * buffers are
 in the outer rings.
 
-*** perspop-buf-goto-popper-buffers
+*** gs-fun-goto-popper-buffers
 
 A select-grid of just the buried Popper buffers. It uses
 the juicy bits of Popper's open-latest function.
@@ -54,11 +52,11 @@ the juicy bits of Popper's open-latest function.
 This will be for the current perspective if you have set
 the =popper-group-function= to =popper-group-by-perspective=.
 
-*** perspop-buf-goto-buffer-no-popper-bufs
+*** gs-fun-goto-buffer-no-popper-bufs
 
 This is all the perspective buffers minus all the popper buffers.
 
-*** perspop-buf-windows
+*** gs-fun-windows
 
 I woke up the other morning with this idea in my head. Of course
 I have C-x 0, C-x 1, C-x 2, and C-x 3 memorized, but a select-grid
@@ -76,9 +74,6 @@ The code is super simple and I can see that the possibilities are
 sort of endless. I hope these serve as good examples and others
 find them as useful as I do.
  
- I'm not super happy with the name =perspop-buf= but it covers what
- these are are and leaves room for more. Even if these function names
- are horrendously long.  It's better than grid-select-experiments.
 
  Enjoy.
  Erica/Zenie.
