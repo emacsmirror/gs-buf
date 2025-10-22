@@ -3,7 +3,7 @@
 ;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
 ;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
 ;;
-;; Package-Requires: ((emacs "29.1") (perspective "1.0") (popper "1.0"))
+;; Package-Requires: ((emacs "29.1") (perspective "2.20") (popper "0.0"))
 ;; Keywords: convenience
 ;; URL: https://codeberg.org/ZeniesQis/perspop-buf.git.el
 ;; Version: 0.1
