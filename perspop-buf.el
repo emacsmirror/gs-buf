@@ -31,6 +31,10 @@
 ;; There are functions to select Perspective buffers, Popper buffers and
 ;; Perspective buffers without Popper buffers.
 ;;
+;; The windows select-grid might not belong here, but it is a small
+;; select grid for balance, split-right, split-below, delete and
+;; delete-others.  It was an easy experiment and it's actually nice.
+;;
 ;; They all use grid-select.
 ;;
 ;; All of these functions use the buffer names and get the buffer from
@@ -40,6 +44,7 @@
 ;;  - perspop-buf-goto-buffer
 ;;  - perspop-buf-goto-popper-buffers
 ;;  - perspop-buf-goto-to-buffer-no-popper-bufs
+;;  - perspop-buf-windows
 ;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;; perspective and popper buffer selection functions.
@@ -51,13 +56,11 @@
 (require 'popper)
 (require 'grid-select)
 
-
-
 (defface perspop-buf-face4L
   '((((background dark)) (:background "#224422"
                           :foreground "goldenrod"
                           :weight extra-bold
-                          :height 1.4)) 
+                          :height 1.4))
     (t                   (:background "MediumAquamarine")))
   "*Face used for cell at current position in Grid-select."
   :group 'perspop-buf)
@@ -80,7 +83,7 @@
   '((((background dark)) (:background "#555532325555"
                           :foreground "MediumAquamarine"
                           :weight extra-bold
-                          :height 1.4)) 
+                          :height 1.4))
     (t                   (:background "MediumAquamarine")))
   "*Face used for cell at current position in Grid-select."
   :group 'perspop-buf)
