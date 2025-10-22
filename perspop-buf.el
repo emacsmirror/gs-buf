@@ -51,10 +51,62 @@
 (require 'popper)
 (require 'grid-select)
 
+
+
+(defface perspop-buf-face4L
+  '((((background dark)) (:background "#224422"
+                          :foreground "goldenrod"
+                          :weight extra-bold
+                          :height 1.4)) 
+    (t                   (:background "MediumAquamarine")))
+  "*Face used for cell at current position in Grid-select."
+  :group 'perspop-buf)
+
+(defface perspop-buf-face3L
+  '((default :foreground "blue3")
+    (((class color) (min-colors 88) (background light))
+     :background "#ddddff"
+     :height 1.4)
+    (((class color) (min-colors 88) (background dark))
+     :background "#112211"
+     :foreground "wheat"   ;;"#99BBAA"
+     :height 1.4))
+  "Face (Larger) used for cell values in Grid-select."
+  :group 'perspop-buf)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(defface perspop-buf-face2Lb
+  '((((background dark)) (:background "#555532325555"
+                          :foreground "MediumAquamarine"
+                          :weight extra-bold
+                          :height 1.4)) 
+    (t                   (:background "MediumAquamarine")))
+  "*Face used for cell at current position in Grid-select."
+  :group 'perspop-buf)
+
+(defface perspop-buf-face1L
+  '((default :foreground "blue3")
+    (((class color) (min-colors 88) (background light))
+     :background "#ddddff"
+     :height 1.4)
+    (((class color) (min-colors 88) (background dark))
+     :background "#331144"
+     :foreground "wheat"   ;;"#99BBAA"
+     :height 1.4))
+  "Face (Larger) used for cell values in Grid-select."
+  :group 'perspop-buf)
+
+(defface perspop-buf-empty-faceL
+  '((t :inherit default :height 1.4))
+  "Face (Larger) for the empty cells in Grid-select."
+  :group 'perspop-buf)
+
 (defun perspop-buf-persp-switch ()
   "The same as persp-switch but with grid-select."
   (interactive)
-  (let ((name (grid-select (persp-names)) ))
+  (let ((name (grid-select (persp-names) 18
+                           'perspop-buf-face1L 'perspop-buf-face2L 'perspop-buf-empty-faceL) ))
     (when name
       (persp-switch name))))
 
@@ -66,7 +118,8 @@ In reverse to get the non *--* buffers first."
 (defun perspop-buf-goto-buffer ()
   "Use select-grid to goto a buffer in this perspective."
   (interactive)
-  (let ((buffer (grid-select (perspop-buf-list-buffers))))
+  (let ((buffer (grid-select (perspop-buf-list-buffers) 22
+                             'perspop-buf-face3L 'perspop-buf-face4L 'perspop-buf-empty-faceL)))
     (if buffer
         (switch-to-buffer buffer))))
 
@@ -74,7 +127,8 @@ In reverse to get the non *--* buffers first."
   "Use select-grid to goto a buffer in this perspective."
   (interactive)
   (let ((buffer (grid-select
-                 (perspop-buf-buffers-minus-popper-buffers))))
+                 (perspop-buf-buffers-minus-popper-buffers) 26
+                 'perspop-buf-face3L 'perspop-buf-face4L 'perspop-buf-empty-faceL)))
     (if buffer
         (switch-to-buffer buffer))))
 
@@ -87,7 +141,8 @@ is not alive."
   (interactive)
   (let* ((buffers (perspop-buf-popper-buffers))
          (buffer (when buffers
-                   (grid-select buffers))))
+                   (grid-select buffers 2
+                                'perspop-buf-face3L 'perspop-buf-face4L 'perspop-buf-empty-faceL))))
     (if buffer
         (if (buffer-live-p (get-buffer buffer))
             (display-buffer buffer)
@@ -115,6 +170,19 @@ is popper-group-by-perspective."
          (persp-get-buffer-names)
          (perspop-buf-popper-buffers))
         :reverse 1))
+
+(defun perspop-buf-windows ()
+  "A select grid to split, balance and delete windows."
+  (interactive)
+  (let ((choice (grid-select
+                 '(balance split-right split-below delete-others delete))))
+    (when choice
+      (cond
+       ((eq choice 'balance) (balance-windows))
+       ((eq choice 'split-below) (split-window-below))
+       ((eq choice 'split-right) (split-window-right))
+       ((eq choice 'delete) (delete-window))
+       ((eq choice 'delete-others) (delete-other-windows))))))
 
 (provide 'perspop-buf)
 ;;; perspop-buf.el ends here.
