@@ -175,7 +175,11 @@ is popper-group-by-perspective."
   "A select grid to split, balance and delete windows."
   (interactive)
   (let ((choice (grid-select
-                 '(balance split-right split-below delete-others delete))))
+                 '(balance split-right split-below delete-others delete) nil
+                 'grid-select-face1L
+                 'grid-select-face3L
+                 'grid-select-default-faceL)))
+    
     (when choice
       (cond
        ((eq choice 'balance) (balance-windows))
