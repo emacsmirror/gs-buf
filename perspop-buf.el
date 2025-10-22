@@ -79,7 +79,7 @@
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-(defface perspop-buf-face2Lb
+(defface perspop-buf-face2L
   '((((background dark)) (:background "#555532325555"
                           :foreground "MediumAquamarine"
                           :weight extra-bold
