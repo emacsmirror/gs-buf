@@ -144,7 +144,7 @@ is not alive."
   (interactive)
   (let* ((buffers (perspop-buf-popper-buffers))
          (buffer (when buffers
-                   (grid-select buffers 2
+                   (grid-select buffers 20
                                 'perspop-buf-face3L 'perspop-buf-face4L 'perspop-buf-empty-faceL))))
     (if buffer
         (if (buffer-live-p (get-buffer buffer))
