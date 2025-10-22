@@ -31,7 +31,7 @@
 ;; There are functions to select Perspective buffers, Popper buffers and
 ;; Perspective buffers without Popper buffers.
 ;;
-;; They all use select-grid-posframe.
+;; They all use grid-select.
 ;;
 ;; All of these functions use the buffer names and get the buffer from
 ;; the names as needed.
@@ -49,12 +49,12 @@
 
 (require 'perspective)
 (require 'popper)
-(require 'select-grid)
+(require 'grid-select)
 
 (defun perspop-buf-persp-switch ()
   "The same as persp-switch but with grid-select."
   (interactive)
-  (let ((name (select-grid-posframe (persp-names)) ))
+  (let ((name (grid-select (persp-names)) ))
     (when name
       (persp-switch name))))
 
@@ -66,14 +66,14 @@ In reverse to get the non *--* buffers first."
 (defun perspop-buf-goto-buffer ()
   "Use select-grid to goto a buffer in this perspective."
   (interactive)
-  (let ((buffer (select-grid-posframe (perspop-buf-list-buffers))))
+  (let ((buffer (grid-select (perspop-buf-list-buffers))))
     (if buffer
         (switch-to-buffer buffer))))
 
 (defun perspop-buf-goto-buffer-no-popper-bufs ()
   "Use select-grid to goto a buffer in this perspective."
   (interactive)
-  (let ((buffer (select-grid-posframe
+  (let ((buffer (grid-select
                  (perspop-buf-buffers-minus-popper-buffers))))
     (if buffer
         (switch-to-buffer buffer))))
@@ -87,7 +87,7 @@ is not alive."
   (interactive)
   (let* ((buffers (perspop-buf-popper-buffers))
          (buffer (when buffers
-                   (select-grid-posframe buffers))))
+                   (grid-select buffers))))
     (if buffer
         (if (buffer-live-p (get-buffer buffer))
             (display-buffer buffer)
