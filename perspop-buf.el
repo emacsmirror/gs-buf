@@ -41,6 +41,7 @@
 ;; the names as needed.
 ;;
 ;;  - perspop-buf-persp-switch
+;;  - perspop-buf-persp-switch+  Adds Topics and Quick topic choices.
 ;;  - perspop-buf-goto-buffer
 ;;  - perspop-buf-goto-popper-buffers
 ;;  - perspop-buf-goto-to-buffer-no-popper-bufs
@@ -113,6 +114,19 @@
     (when name
       (persp-switch name))))
 
+(defun perspop-buf-persp-switch+ ()
+  "The same as persp-switch but with Topics and Quick choices
+to select a topic and go, or create a new quick topic."
+  (interactive)
+  (let* ((names (append (persp-names) '(Topics! Quick!)))
+         (name (grid-select names 18
+                            'perspop-buf-face1L 'perspop-buf-face2L 'perspop-buf-empty-faceL)) )
+    (when name
+      (cond
+       ((eq name 'Topics!) (persp-topics-select-and-go))
+       ((eq name 'Quick!) (persp-topics-quick-topic))
+       (t (persp-switch name))))))
+
 (defun perspop-buf-list-buffers ()
   "List the buffers for the current perspective.
 In reverse to get the non *--* buffers first."
@@ -146,12 +160,11 @@ is not alive."
          (buffer (when buffers
                    (grid-select buffers 20
                                 'perspop-buf-face3L 'perspop-buf-face4L 'perspop-buf-empty-faceL))))
-    (if buffer
-        (if (buffer-live-p (get-buffer buffer))
-            (display-buffer buffer)
-          (with-current-buffer buffer
-            (run-hooks 'popper-open-popup-hook)))
-      (message "No Popper Buffers."))))
+    (when buffer
+      (if (buffer-live-p (get-buffer buffer))
+          (display-buffer buffer)
+        (with-current-buffer buffer
+          (run-hooks 'popper-open-popup-hook))))))
 
 (defun perspop-buf-popper-buffers ()
   "Get a list of the Popper buffers in this popper group.

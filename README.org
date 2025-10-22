@@ -1,35 +1,45 @@
 
 * Perspop-buf - Perspective buffer selection.
 
-This is a small set of functions using Select-grid to switch perspectives, and
-goto to buffers within the context of Perspectives and in conjunction with Popper.
+And other things, in the name of  having fun with =Grid-select=.
+
+This is a small set of functions using [[https://codeberg.org/ZeniesQis/grid-select.git][Grid-select]] to switch perspectives, and
+goto to buffers within the context of =Perspectives= and in conjunction with =Popper=.
+
+Possibly other things, like split-window...
 
 ** Introduction
 
-I just finished [[https://codeberg.org/ZeniesQis/select-grid.git][Select-grid]] and I wanted to use it. I already used it in
+I just finished [[https://codeberg.org/ZeniesQis/select-grid.git][grid-select]] and I wanted to use it. I already used it in
 my freshly minted [[https://codeberg.org/ZeniesQis/persp-topics.git][persp-topics]] project, so my mind was all about streamlining
 my perspectives and buffers.
 
 I'm starting to use Popper, so I thought a simpler, more minimized
 buffer selection system would be nice.
 
-I use Consult, but it is sometimes more than I want.
+I also played around with some face definitions to make them look nice.
 
-** Select-grid
+This seems to be growing still. I keep finding new things to try or to add.
 
-All the interfaces here are through =select-grid= I used perspectives and
+** Grid-select
+
+All the interfaces here are through =grid-select= I used perspectives and
 Popper to narrow the selections to more reasonably sized buffer lists.
 
 They are not ordered by recent use, but they still work well.
 
-All functions use select-grid-posframe.
-
-** 4 functions
+** +Four+, +Five+ Six functions, ...
 
 *** perspop-buf-persp-switch
 
 A substitute for persp-switch that uses grid-select. It only shows
 active perspectives.
+
+*** perspop-buf-persp-switch+
+
+The same as above, but adds =Topics= and =Quick= items so that it is
+possible to open a topic, or create a quick topic from the persp-switch
+selection.
 
 *** perspop-buf-goto-buffer
 
@@ -42,21 +52,33 @@ A select-grid of just the buried Popper buffers. It uses
 the juicy bits of Popper's open-latest function.
 
 This will be for the current perspective if you have set
-the =popper-group-function= set to =popper-group-by-perspective=.
+the =popper-group-function= to =popper-group-by-perspective=.
 
 *** perspop-buf-goto-buffer-no-popper-bufs
 
 This is all the perspective buffers minus all the popper buffers.
 
+*** perspop-buf-windows
+
+I woke up the other morning with this idea in my head. Of course
+I have C-x 0, C-x 1, C-x 2, and C-x 3 memorized, but a select-grid
+could be cool for that.  This function does that.  It has balance,
+split-right, split-below, delete, and delete-all-others.  It's actually
+pretty nice.  The code was super simple. Just a list of words and
+a cond statement.
+
 ** Summary
 
  This was pretty simple to put together, and now I'm on the lookout
- for more places to use select-grid with buffers and perspectives.
- I've already got some ideas.
+ for more places to use grid-select with buffers and perspectives.
 
+The code is super simple and I can see that the possibilities are
+sort of endless. I hope these serve as good examples and others
+find them as useful as I do.
+ 
  I'm not super happy with the name =perspop-buf= but it covers what
  these are are and leaves room for more. Even if these function names
- are horrendously long.
+ are horrendously long.  It's better than grid-select-experiments.
 
  Enjoy.
  Erica/Zenie.
