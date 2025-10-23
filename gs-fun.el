@@ -216,10 +216,10 @@ is popper-group-by-perspective."
 Uses \='grid-select-actions\=' instead of grid-select."
   (interactive)
   (let ((action-list '((balance . balance-windows)
-                       (split-below . split-window-below)
                        (split-right . split-window-right)
-                       (delete . delete-window)
-                       (delete-others . delet-other-windows))))
+                       (split-below . split-window-below)
+                       (delete-others . delete-other-windows)
+                       (delete . delete-window))))
     
     (grid-select-actions action-list
                          nil
