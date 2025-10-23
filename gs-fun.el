@@ -45,8 +45,6 @@
 ;; All of these functions use the buffer names and get the buffer from
 ;; the names as needed.
 ;;
-;;  - gs-fun-persp-switch
-;;  - gs-fun-persp-switch+  Adds Topics and Quick topic choices.
 ;;  - gs-fun-goto-buffer
 ;;  - gs-fun-goto-popper-buffers
 ;;  - gs-fun-goto-to-buffer-no-popper-bufs
@@ -64,7 +62,7 @@
 (require 'popper)
 (require 'grid-select)
 
-(defface gs-fun-face4L
+(defface gs-fun-current-face
   '((((background dark)) (:background "#224422"
                           :foreground "goldenrod"
                           :weight extra-bold
@@ -73,7 +71,7 @@
   "*Face used for cell at current position in Grid-select."
   :group 'gs-fun)
 
-(defface gs-fun-face3L
+(defface gs-fun-grid-face
   '((default :foreground "blue3")
     (((class color) (min-colors 88) (background light))
      :background "#ddddff"
@@ -87,7 +85,7 @@
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-(defface gs-fun-face2L
+(defface gs-fun-current-face2
   '((((background dark)) (:background "#555532325555"
                           :foreground "MediumAquamarine"
                           :weight extra-bold
@@ -96,7 +94,7 @@
   "*Face used for cell at current position in Grid-select."
   :group 'gs-fun)
 
-(defface gs-fun-face1L
+(defface gs-fun-grid-face2
   '((default :foreground "blue3")
     (((class color) (min-colors 88) (background light))
      :background "#ddddff"
@@ -108,42 +106,20 @@
   "Face (Larger) used for cell values in Grid-select."
   :group 'gs-fun)
 
-(defface gs-fun-empty-faceL
+(defface gs-fun-empty-face
   '((t :inherit default :height 1.4))
   "Face (Larger) for the empty cells in Grid-select."
   :group 'gs-fun)
 
-(defun gs-fun-persp-switch ()
-  "The same as persp-switch but with grid-select."
-  (interactive)
-  (let ((name (grid-select (persp-names) 18
-                           'gs-fun-face1L 'gs-fun-face2L 'gs-fun-empty-faceL) ))
-    (when name
-      (persp-switch name))))
-
-(defun gs-fun-persp-switch+ ()
-  "The same as persp-switch but with Topics and Quick choices
-to select a topic and go, or create a new quick topic."
-  (interactive)
-  (let* ((names (append (persp-names) '(Topics! Quick!)))
-         (name (grid-select names 18
-                            'gs-fun-face1L 'gs-fun-face2L 'gs-fun-empty-faceL)) )
-    (when name
-      (cond
-       ((eq name 'Topics!) (persp-topics-select-and-go))
-       ((eq name 'Quick!) (persp-topics-quick-topic))
-       (t (persp-switch name))))))
-
-(defun gs-fun-list-buffers ()
-  "List the buffers for the current perspective.
-In reverse to get the non *--* buffers first."
-  (sort (persp-get-buffer-names) :reverse 1))
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Buffer interactive functions.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defun gs-fun-goto-buffer ()
   "Use grid-select to goto a buffer in this perspective."
   (interactive)
   (let ((buffer (grid-select (gs-fun-list-buffers) 22
-                             'gs-fun-face3L 'gs-fun-face4L 'gs-fun-empty-faceL)))
+                             'gs-fun-grid-face 'gs-fun-current-face 'gs-fun-empty-face)))
     (if buffer
         (switch-to-buffer buffer))))
 
@@ -152,7 +128,7 @@ In reverse to get the non *--* buffers first."
   (interactive)
   (let ((buffer (grid-select
                  (gs-fun-buffers-minus-popper-buffers) 26
-                 'gs-fun-face3L 'gs-fun-face4L 'gs-fun-empty-faceL)))
+                 'gs-fun-grid-face 'gs-fun-current-face 'gs-fun-empty-faceL)))
     (if buffer
         (switch-to-buffer buffer))))
 
@@ -166,12 +142,23 @@ is not alive."
   (let* ((buffers (gs-fun-popper-buffers))
          (buffer (when buffers
                    (grid-select buffers 20
-                                'gs-fun-face3L 'gs-fun-face4L 'gs-fun-empty-faceL))))
+                                'gs-fun-grid-face 'gs-fun-current-face 'gs-fun-empty-face))))
     (when buffer
       (if (buffer-live-p (get-buffer buffer))
           (display-buffer buffer)
         (with-current-buffer buffer
           (run-hooks 'popper-open-popup-hook))))))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Buffer helper functions.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+
+(defun gs-fun-list-buffers ()
+  "List the buffers for the current perspective.
+In reverse to get the non *--* buffers first."
+  (sort (persp-get-buffer-names) :reverse 1))
+
 
 (defun gs-fun-popper-buffers ()
   "Get a list of the Popper buffers in this popper group.
@@ -193,6 +180,10 @@ is popper-group-by-perspective."
          (persp-get-buffer-names)
          (gs-fun-popper-buffers))
         :reverse 1))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Other interactive functions.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defun gs-fun-windows ()
   "A grid-select to split, balance and delete windows."
