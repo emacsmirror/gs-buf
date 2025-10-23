@@ -128,7 +128,7 @@
   (interactive)
   (let ((buffer (grid-select
                  (gs-fun-buffers-minus-popper-buffers) 26
-                 'gs-fun-grid-face 'gs-fun-current-face 'gs-fun-empty-faceL)))
+                 'gs-fun-grid-face 'gs-fun-current-face 'gs-fun-empty-face)))
     (if buffer
         (switch-to-buffer buffer))))
 
