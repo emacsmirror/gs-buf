@@ -51,6 +51,8 @@
 ;;  - gs-fun-goto-popper-buffers
 ;;  - gs-fun-goto-to-buffer-no-popper-bufs
 ;;  - gs-fun-windows
+;;  - gs-fun-window-actions - the same as the gs-fun-windows function but
+;;     uses grid-select-actions instead of a cond.
 ;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;; perspective and popper buffer selection functions.
@@ -193,7 +195,7 @@ is popper-group-by-perspective."
         :reverse 1))
 
 (defun gs-fun-windows ()
-  "A select grid to split, balance and delete windows."
+  "A grid-select to split, balance and delete windows."
   (interactive)
   (let ((choice (grid-select
                  '(balance split-right split-below delete-others delete) nil
@@ -208,6 +210,22 @@ is popper-group-by-perspective."
        ((eq choice 'split-right) (split-window-right))
        ((eq choice 'delete) (delete-window))
        ((eq choice 'delete-others) (delete-other-windows))))))
+
+(defun gs-fun-window-actions ()
+  "A grid-select to split, balance and delete windows.
+Uses \='grid-select-actions\=' instead of grid-select."
+  (interactive)
+  (let ((action-list '((balance . balance-windows)
+                       (split-below . split-window-below)
+                       (split-right . split-window-right)
+                       (delete . delete-window)
+                       (delete-others . delet-other-windows))))
+    
+    (grid-select-actions action-list
+                         nil
+                         'grid-select-face1L
+                         'grid-select-face3L
+                         'grid-select-default-faceL)))
 
 (provide 'gs-fun)
 ;;; gs-fun.el ends here.

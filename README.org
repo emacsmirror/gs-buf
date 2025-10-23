@@ -26,7 +26,7 @@ Popper to narrow the selections to more reasonably sized buffer lists.
 
 They are not ordered by recent use, but they still work well.
 
-** +Four+, +Five+ Six functions, ...
+** +Four+, +Five+, +Six,+ Functions, ...
 
 *** gs-fun-persp-switch
 
@@ -64,6 +64,12 @@ could be cool for that.  This function does that.  It has balance,
 split-right, split-below, delete, and delete-all-others.  It's actually
 pretty nice.  The code was super simple. Just a list of words and
 a cond statement.
+
+*** gs-fun-window-actions
+
+This is the same function as above, but uses =grid-select-actions=
+instead of =grid-select=.  The function =grid-select-actions= was
+inspired by the =gs-fun-windows= function above.
 
 ** Summary
 
