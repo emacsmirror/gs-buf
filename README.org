@@ -12,12 +12,22 @@ I just finished [[https://codeberg.org/ZeniesQis/select-grid.git][grid-select]] 
 my freshly minted [[https://codeberg.org/ZeniesQis/persp-topics.git][persp-topics]] project, so my mind was all about streamlining
 my perspectives and buffers.
 
+This project seems to be a place of experimentation, already 2 functions
+have disappeared to be integrated elsewhere.  The =Persp-switch= functions
+found a new home in the =persp-topics= package.
+
+I haven't gone to great lengths to make these too friendly. I've just been
+writing things quickly to see how they go.
+The font faces are hardcoded and not settable.  
+
 I'm starting to use Popper, so I thought a simpler, more minimized
 buffer selection system would be nice.
 
 I also played around with some face definitions to make them look nice.
 
 This seems to be growing still. I keep finding new things to try or to add.
+I've also found inspiration in these experiments, I like the way this little
+project enables discovery.
 
 ** Grid-select
 
@@ -26,18 +36,12 @@ Popper to narrow the selections to more reasonably sized buffer lists.
 
 They are not ordered by recent use, but they still work well.
 
-** +Four+, +Five+, +Six,+ Functions, ...
+** Font Faces
 
-*** gs-fun-persp-switch
+There are a few faces provided, They are all used directectly in each
+buffer function when calling grid-select.
 
-A substitute for persp-switch that uses grid-select. It only shows
-active perspectives.
-
-*** gs-fun-persp-switch+
-
-The same as above, but adds =Topics= and =Quick= items so that it is
-possible to open a topic, or create a quick topic from the persp-switch
-selection.
+** +Four+, +Five+, +Six,+ Five, Functions, ...
 
 *** gs-fun-goto-buffer
 
