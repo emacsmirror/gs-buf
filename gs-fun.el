@@ -115,7 +115,7 @@
   "The same as persp-switch but with grid-select."
   (interactive)
   (let ((name (grid-select (persp-names) 18
-                           'gs-fun-face1L 'perspop-buf-face2L 'perspop-buf-empty-faceL) ))
+                           'gs-fun-face1L 'gs-fun-face2L 'fs-fun-empty-faceL) ))
     (when name
       (persp-switch name))))
 
@@ -125,7 +125,7 @@ to select a topic and go, or create a new quick topic."
   (interactive)
   (let* ((names (append (persp-names) '(Topics! Quick!)))
          (name (grid-select names 18
-                            'gs-fun-face1L 'perspop-buf-face2L 'perspop-buf-empty-faceL)) )
+                            'gs-fun-face1L 'gs-fun-face2L 'gs-fun-empty-faceL)) )
     (when name
       (cond
        ((eq name 'Topics!) (persp-topics-select-and-go))
@@ -141,7 +141,7 @@ In reverse to get the non *--* buffers first."
   "Use grid-select to goto a buffer in this perspective."
   (interactive)
   (let ((buffer (grid-select (gs-fun-list-buffers) 22
-                             'gs-fun-face3L 'perspop-buf-face4L 'perspop-buf-empty-faceL)))
+                             'gs-fun-face3L 'fs-fun-face4L 'fs-fun-empty-faceL)))
     (if buffer
         (switch-to-buffer buffer))))
 
@@ -150,7 +150,7 @@ In reverse to get the non *--* buffers first."
   (interactive)
   (let ((buffer (grid-select
                  (gs-fun-buffers-minus-popper-buffers) 26
-                 'gs-fun-face3L 'perspop-buf-face4L 'perspop-buf-empty-faceL)))
+                 'gs-fun-face3L 'gs-fun-face4L 'gs-fun-empty-faceL)))
     (if buffer
         (switch-to-buffer buffer))))
 
@@ -164,7 +164,7 @@ is not alive."
   (let* ((buffers (gs-fun-popper-buffers))
          (buffer (when buffers
                    (grid-select buffers 20
-                                'gs-fun-face3L 'perspop-buf-face4L 'perspop-buf-empty-faceL))))
+                                'gs-fun-face3L 'gs-fun-face4L 'gs-fun-empty-faceL))))
     (when buffer
       (if (buffer-live-p (get-buffer buffer))
           (display-buffer buffer)
