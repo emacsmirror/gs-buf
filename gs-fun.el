@@ -115,7 +115,7 @@
   "The same as persp-switch but with grid-select."
   (interactive)
   (let ((name (grid-select (persp-names) 18
-                           'gs-fun-face1L 'gs-fun-face2L 'fs-fun-empty-faceL) ))
+                           'gs-fun-face1L 'gs-fun-face2L 'gs-fun-empty-faceL) ))
     (when name
       (persp-switch name))))
 
@@ -141,7 +141,7 @@ In reverse to get the non *--* buffers first."
   "Use grid-select to goto a buffer in this perspective."
   (interactive)
   (let ((buffer (grid-select (gs-fun-list-buffers) 22
-                             'gs-fun-face3L 'fs-fun-face4L 'fs-fun-empty-faceL)))
+                             'gs-fun-face3L 'gs-fun-face4L 'gs-fun-empty-faceL)))
     (if buffer
         (switch-to-buffer buffer))))
 
