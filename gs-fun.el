@@ -126,28 +126,37 @@
 (defun gs-fun-goto-buffer-no-popper-bufs ()
   "Use grid-select to goto a buffer in this perspective."
   (interactive)
-  (let ((buffer (grid-select
-                 (gs-fun-buffers-minus-popper-buffers) 26
-                 'gs-fun-grid-face 'gs-fun-current-face 'gs-fun-empty-face)))
-    (if buffer
-        (switch-to-buffer buffer))))
+  (let ((actions '((Popper! . gs-fun-goto-popper-buffers))))
+    (grid-select-actions+
+     (gs-fun-buffers-minus-popper-buffers)
+     'switch-to-buffer
+     actions
+     26
+     'gs-fun-grid-face 'gs-fun-current-face 'gs-fun-empty-face)))
 
 (defun gs-fun-goto-popper-buffers ()
   "Go to a popper buffer if there are any.
 Working with buffer names, not the buffers themselves.
 Provides a menu in the mini-buffer if the buffer chosen
 is not alive."
-  
   (interactive)
   (let* ((buffers (gs-fun-popper-buffers))
          (buffer (when buffers
-                   (grid-select buffers 20
-                                'gs-fun-grid-face 'gs-fun-current-face 'gs-fun-empty-face))))
-    (when buffer
-      (if (buffer-live-p (get-buffer buffer))
-          (display-buffer buffer)
-        (with-current-buffer buffer
-          (run-hooks 'popper-open-popup-hook))))))
+                   (grid-select-actions+ buffers
+                                         'gs-fun-popper-open-latest
+                                         nil
+                                         20
+                                         'gs-fun-grid-face
+                                         'gs-fun-current-face
+                                         'gs-fun-empty-face))))))
+
+(defun gs-fun-popper-open-latest (buffer)
+  "Action function for loading a popper BUFFER when found."
+  (when buffer
+    (if (buffer-live-p (get-buffer buffer))
+        (display-buffer buffer)
+      (with-current-buffer buffer
+        (run-hooks 'popper-open-popup-hook)))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Buffer helper functions.
@@ -165,6 +174,10 @@ In reverse to get the non *--* buffers first."
 Actually it is only grouped by perspective if the popper-group-function
 is popper-group-by-perspective."
   
+  ;; find the buried ones, otherwise they don't become popper buffers
+  ;; until you visit them.
+  
+  (popper--update-popups)
   (let* ((group (when popper-group-function
                   (funcall popper-group-function)))
          (buffers (alist-get group popper-buried-popup-alist nil nil 'equal)))
