@@ -62,6 +62,25 @@
 (require 'popper)
 (require 'grid-select)
 
+(defvar gs-fun-buffer-actions '((Popper! . gs-fun-goto-popper-buffers)
+                          (Kill! . gs-fun-kill-buffers))
+  "Actions for the goto buffer selects.")
+
+(defvar gs-fun-goto-buffer-grid-face 'gs-fun-grid-face
+  "The face to use in the grid for goto to buffers.")
+(defvar gs-fun-goto-buffer-current-face 'gs-fun-current-face
+  "The face to use on the current cell for goto buffers.")
+(defvar gs-fun-goto-buffer-empty-face 'gs-fun-empty-face
+  "The face to use on the empty cells for goto buffers.")
+
+(defvar gs-fun-danger-grid-face 'gs-fun-grid-warning-face
+  "The face to use on the grid cells for danger actions.")
+(defvar gs-fun-danger-current-face 'gs-fun-current-warning-face
+  "The face to use on the current cell for danger actions.")
+(defvar gs-fun-danger-empty-face 'gs-fun-empty-face
+  "The face to use on the empty cells for danger.")
+
+
 (defface gs-fun-current-face
   '((((background dark)) (:background "#224422"
                           :foreground "goldenrod"
@@ -111,6 +130,28 @@
   "Face (Larger) for the empty cells in Grid-select."
   :group 'gs-fun)
 
+(defface gs-fun-current-warning-face
+  '((((background dark)) (:inherit error
+                          :background "#555532323333"
+                          :weight extra-bold
+                          :height 1.4))
+    (t                   (:background "MediumAquamarine")))
+  "*Face used for cell at current position in Grid-select."
+  :group 'gs-fun)
+
+(defface gs-fun-grid-warning-face
+  '( (((class color) (min-colors 88) (background light))
+      :inherit warning
+      :background "#ddddff"
+      :height 1.4)
+     (((class color) (min-colors 88) (background dark))
+      :inherit warning
+      :background "#440000"
+      :height 1.4))
+  "Face (Larger) used for cell values in Grid-select."
+  :group 'gs-fun)
+
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Buffer interactive functions.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -118,37 +159,51 @@
 (defun gs-fun-goto-buffer ()
   "Use grid-select to goto a buffer in this perspective."
   (interactive)
-  (let ((buffer (grid-select (gs-fun-list-buffers) 22
-                             'gs-fun-grid-face 'gs-fun-current-face 'gs-fun-empty-face)))
-    (if buffer
-        (switch-to-buffer buffer))))
+  (grid-select-actions+ (gs-fun-list-buffers) 'switch-to-buffer
+                        nil 22
+                        gs-fun-goto-buffer-grid-face
+                        gs-fun-goto-buffer-current-face
+                        gs-fun-goto-buffer-empty-face))
 
 (defun gs-fun-goto-buffer-no-popper-bufs ()
   "Use grid-select to goto a buffer in this perspective."
   (interactive)
-  (let ((actions '((Popper! . gs-fun-goto-popper-buffers))))
-    (grid-select-actions+
-     (gs-fun-buffers-minus-popper-buffers)
-     'switch-to-buffer
-     actions
-     26
-     'gs-fun-grid-face 'gs-fun-current-face 'gs-fun-empty-face)))
+  (grid-select-actions+ (gs-fun-buffers-minus-popper-buffers)
+                        'switch-to-buffer
+                        gs-fun-buffer-actions
+                        26
+                        gs-fun-goto-buffer-grid-face
+                        gs-fun-goto-buffer-current-face
+                        gs-fun-goto-buffer-empty-face))
 
 (defun gs-fun-goto-popper-buffers ()
   "Go to a popper buffer if there are any.
-Working with buffer names, not the buffers themselves.
-Provides a menu in the mini-buffer if the buffer chosen
-is not alive."
+Working with buffer names, not the buffers themselves. Provides a menu
+in the mini-buffer if the buffer chosen is not alive."
   (interactive)
-  (let* ((buffers (gs-fun-popper-buffers))
-         (buffer (when buffers
-                   (grid-select-actions+ buffers
-                                         'gs-fun-popper-open-latest
-                                         nil
-                                         20
-                                         'gs-fun-grid-face
-                                         'gs-fun-current-face
-                                         'gs-fun-empty-face))))))
+  (grid-select-actions+ (gs-fun-popper-buffers)
+                        'gs-fun-popper-open-latest
+                        nil
+                        20
+                        gs-fun-goto-buffer-grid-face
+                        gs-fun-goto-buffer-current-face
+                        gs-fun-goto-buffer-empty-face))
+
+(defun gs-fun-kill-buffers ()
+  "A recursive function to select and kill buffers.
+It will stop when no choice is made."
+  (interactive)
+  (when (grid-select-actions+ (gs-fun-list-buffers) 'kill-buffer
+                              nil
+                              20
+                              gs-fun-danger-grid-face
+                              gs-fun-danger-current-face
+                              gs-fun-danger-empty-face)
+    (gs-fun-kill-buffers)))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Buffer helper functions.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defun gs-fun-popper-open-latest (buffer)
   "Action function for loading a popper BUFFER when found."
@@ -158,16 +213,10 @@ is not alive."
       (with-current-buffer buffer
         (run-hooks 'popper-open-popup-hook)))))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; Buffer helper functions.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-
 (defun gs-fun-list-buffers ()
   "List the buffers for the current perspective.
 In reverse to get the non *--* buffers first."
   (sort (persp-get-buffer-names) :reverse 1))
-
 
 (defun gs-fun-popper-buffers ()
   "Get a list of the Popper buffers in this popper group.
@@ -177,7 +226,6 @@ is popper-group-by-perspective."
   ;; find the buried ones, otherwise they don't become popper buffers
   ;; until you visit them.
   
-  (popper--update-popups)
   (let* ((group (when popper-group-function
                   (funcall popper-group-function)))
          (buffers (alist-get group popper-buried-popup-alist nil nil 'equal)))

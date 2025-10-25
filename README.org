@@ -29,6 +29,27 @@ This seems to be growing still. I keep finding new things to try or to add.
 I've also found inspiration in these experiments, I like the way this little
 project enables discovery.
 
+** Settings
+
+There are two font face sets, one for goto-buffers and one for dangerous
+actions like the kill-buffers grid-select.  There is also a variable for
+actions, =gs-fun-goto-buffer-actions=.
+
+
+#+begin_src emacs-lisp
+(setq gs-fun-buffer-actions '((Popper! . gs-fun-goto-popper-buffers)
+                                                  (Kill! . gs-fun-kill-buffers)))
+
+(setq gs-fun-goto-buffer-grid-face 'gs-fun-grid-face)
+(setq gs-fun-goto-buffer-current-face 'gs-fun-current-face)
+(setq gs-fun-goto-buffer-empty-face 'gs-fun-empty-face)
+
+(setq gs-fun-danger-grid-face 'gs-fun-grid-warning-face)
+(setq gs-fun-danger-current-face 'gs-fun-current-warning-face)
+(setq gs-fun-danger-empty-face 'gs-fun-empty-face)
+#+end_src
+
+
 ** Grid-select
 
 All the interfaces here are through =grid-select= I used perspectives and
@@ -41,7 +62,19 @@ They are not ordered by recent use, but they still work well.
 There are a few faces provided, They are all used directectly in each
 buffer function when calling grid-select.
 
-** +Four+, +Five+, +Six,+ Five, Functions, ...
+** +Four+, +Five+, +Six,+ +Five+, Functions, ...
+
+These keep growing and shrinking. Gs-fun seems to be a sort of incubator
+where things develop and then move away.  These functions have been
+inspirational in the development of grid select and the code shows it.
+These current functions could not be simpler.
+
+There are two face sets, one for the goto buffers and one for danger actions
+like kill buffers.  Those faces were quickly made using the warning and
+error faces.
+
+The kill-buffers function is recursive and works nicely for deleting a few
+buffers at once.
 
 *** gs-fun-goto-buffer
 
@@ -59,6 +92,12 @@ the =popper-group-function= to =popper-group-by-perspective=.
 *** gs-fun-goto-buffer-no-popper-bufs
 
 This is all the perspective buffers minus all the popper buffers.
+
+*** gs-fun-kill-buffers
+
+This is a recursive function that displays a grid with Warning and
+error faces.  It will continue to recurse until cancelled making it
+easy to kill multiple buffers.
 
 *** gs-fun-windows
 
