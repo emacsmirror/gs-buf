@@ -58,99 +58,32 @@
 
 ;;; Code:
 
+(require 'grid-select)
 (require 'perspective)
 (require 'popper)
-(require 'grid-select)
+(require 'consult)
 
 (defvar gs-fun-buffer-actions '((Popper! . gs-fun-goto-popper-buffers)
+                          (Consult! . consult-buffer)
                           (Kill! . gs-fun-kill-buffers))
   "Actions for the goto buffer selects.")
 
-(defvar gs-fun-goto-buffer-grid-face 'gs-fun-grid-face
+(defvar gs-fun-buffer-name-column-size 20
+  "The column size for displaying buffer names.")
+
+(defvar gs-fun-goto-buffer-grid-face 'grid-select-grid-face1
   "The face to use in the grid for goto to buffers.")
-(defvar gs-fun-goto-buffer-current-face 'gs-fun-current-face
+(defvar gs-fun-goto-buffer-current-face 'grid-select-current-face1
   "The face to use on the current cell for goto buffers.")
-(defvar gs-fun-goto-buffer-empty-face 'gs-fun-empty-face
+(defvar gs-fun-goto-buffer-empty-face 'grid-select-empty-face1
   "The face to use on the empty cells for goto buffers.")
 
-(defvar gs-fun-danger-grid-face 'gs-fun-grid-warning-face
+(defvar gs-fun-danger-grid-face 'grid-select-grid-warning-face
   "The face to use on the grid cells for danger actions.")
-(defvar gs-fun-danger-current-face 'gs-fun-current-warning-face
+(defvar gs-fun-danger-current-face 'grid-select-current-warning-face
   "The face to use on the current cell for danger actions.")
-(defvar gs-fun-danger-empty-face 'gs-fun-empty-face
+(defvar gs-fun-danger-empty-face 'grid-select-empty-warning-face
   "The face to use on the empty cells for danger.")
-
-
-(defface gs-fun-current-face
-  '((((background dark)) (:background "#224422"
-                          :foreground "goldenrod"
-                          :weight extra-bold
-                          :height 1.4))
-    (t                   (:background "MediumAquamarine")))
-  "*Face used for cell at current position in Grid-select."
-  :group 'gs-fun)
-
-(defface gs-fun-grid-face
-  '((default :foreground "blue3")
-    (((class color) (min-colors 88) (background light))
-     :background "#ddddff"
-     :height 1.4)
-    (((class color) (min-colors 88) (background dark))
-     :background "#112211"
-     :foreground "wheat"   ;;"#99BBAA"
-     :height 1.4))
-  "Face (Larger) used for cell values in Grid-select."
-  :group 'gs-fun)
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-(defface gs-fun-current-face2
-  '((((background dark)) (:background "#555532325555"
-                          :foreground "MediumAquamarine"
-                          :weight extra-bold
-                          :height 1.4))
-    (t                   (:background "MediumAquamarine")))
-  "*Face used for cell at current position in Grid-select."
-  :group 'gs-fun)
-
-(defface gs-fun-grid-face2
-  '((default :foreground "blue3")
-    (((class color) (min-colors 88) (background light))
-     :background "#ddddff"
-     :height 1.4)
-    (((class color) (min-colors 88) (background dark))
-     :background "#331144"
-     :foreground "wheat"   ;;"#99BBAA"
-     :height 1.4))
-  "Face (Larger) used for cell values in Grid-select."
-  :group 'gs-fun)
-
-(defface gs-fun-empty-face
-  '((t :inherit default :height 1.4))
-  "Face (Larger) for the empty cells in Grid-select."
-  :group 'gs-fun)
-
-(defface gs-fun-current-warning-face
-  '((((background dark)) (:inherit error
-                          :background "#555532323333"
-                          :weight extra-bold
-                          :height 1.4))
-    (t                   (:background "MediumAquamarine")))
-  "*Face used for cell at current position in Grid-select."
-  :group 'gs-fun)
-
-(defface gs-fun-grid-warning-face
-  '( (((class color) (min-colors 88) (background light))
-      :inherit warning
-      :background "#ddddff"
-      :height 1.4)
-     (((class color) (min-colors 88) (background dark))
-      :inherit warning
-      :background "#440000"
-      :height 1.4))
-  "Face (Larger) used for cell values in Grid-select."
-  :group 'gs-fun)
-
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Buffer interactive functions.
@@ -160,7 +93,8 @@
   "Use grid-select to goto a buffer in this perspective."
   (interactive)
   (grid-select-actions+ (gs-fun-list-buffers) 'switch-to-buffer
-                        nil 22
+                        nil
+                        gs-fun-buffer-name-column-size
                         gs-fun-goto-buffer-grid-face
                         gs-fun-goto-buffer-current-face
                         gs-fun-goto-buffer-empty-face))
@@ -171,7 +105,7 @@
   (grid-select-actions+ (gs-fun-buffers-minus-popper-buffers)
                         'switch-to-buffer
                         gs-fun-buffer-actions
-                        26
+                        gs-fun-buffer-name-column-size
                         gs-fun-goto-buffer-grid-face
                         gs-fun-goto-buffer-current-face
                         gs-fun-goto-buffer-empty-face))
@@ -184,7 +118,7 @@ in the mini-buffer if the buffer chosen is not alive."
   (grid-select-actions+ (gs-fun-popper-buffers)
                         'gs-fun-popper-open-latest
                         nil
-                        20
+                        gs-fun-buffer-name-column-size
                         gs-fun-goto-buffer-grid-face
                         gs-fun-goto-buffer-current-face
                         gs-fun-goto-buffer-empty-face))
@@ -195,7 +129,7 @@ It will stop when no choice is made."
   (interactive)
   (when (grid-select-actions+ (gs-fun-list-buffers) 'kill-buffer
                               nil
-                              20
+                              gs-fun-buffer-name-column-size
                               gs-fun-danger-grid-face
                               gs-fun-danger-current-face
                               gs-fun-danger-empty-face)

@@ -29,27 +29,13 @@ This seems to be growing still. I keep finding new things to try or to add.
 I've also found inspiration in these experiments, I like the way this little
 project enables discovery.
 
-** Settings
-
-There are two font face sets, one for goto-buffers and one for dangerous
-actions like the kill-buffers grid-select.  There is also a variable for
-actions, =gs-fun-goto-buffer-actions=.
-
+To use gs-fun put it into your load-path and require it.
 
 #+begin_src emacs-lisp
-(setq gs-fun-buffer-actions '((Popper! . gs-fun-goto-popper-buffers)
-                                                  (Kill! . gs-fun-kill-buffers)))
-
-(setq gs-fun-goto-buffer-grid-face 'gs-fun-grid-face)
-(setq gs-fun-goto-buffer-current-face 'gs-fun-current-face)
-(setq gs-fun-goto-buffer-empty-face 'gs-fun-empty-face)
-
-(setq gs-fun-danger-grid-face 'gs-fun-grid-warning-face)
-(setq gs-fun-danger-current-face 'gs-fun-current-warning-face)
-(setq gs-fun-danger-empty-face 'gs-fun-empty-face)
+(require 'gs-fun)
 #+end_src
 
-
+ 
 ** Grid-select
 
 All the interfaces here are through =grid-select= I used perspectives and
@@ -59,8 +45,40 @@ They are not ordered by recent use, but they still work well.
 
 ** Font Faces
 
-There are a few faces provided, They are all used directectly in each
-buffer function when calling grid-select.
+All the font faces that were here have migrated over to grid-select.
+Gs-fun uses the faces provided there now.
+
+There are only 2 sets being used. One for the buffer functions and one
+for the =gs-fun-kill-buffer= function.
+
+The following settings are provided by default.
+
+#+begin_src emacs-lisp
+(setq gs-fun-buffer-name-column-size 20)
+
+(setq gs-fun-goto-buffer-grid-face 'grid-select-grid-face1)
+(setq gs-fun-goto-buffer-current-face 'grid-select-current-face1)
+(setq gs-fun-goto-buffer-empty-face 'grid-select-empty-face1)
+
+(setq gs-fun-danger-grid-face 'grid-select-grid-warning-face)
+(setq gs-fun-danger-current-face 'grid-select-current-warning-face)
+(setq gs-fun-danger-empty-face 'grid-select-empty-warning-face)
+#+end_src
+
+** Actions.
+
+The buffer select grids have a few actions defined. These are set in the
+variable =gs-fun-buffer-actions=. 
+
+- Popper!    Go to  a select grid of popper buffers.
+- Kill!          Go to select grid where selections are killed
+- Consult!  Open =consult-buffer=.   
+ 
+#+begin_src emacs-lisp
+(setq gs-fun-buffer-actions '((Popper! . gs-fun-goto-popper-buffers)
+                                                  (Consult! . consult-buffer)
+                                                  (Kill! . gs-fun-kill-buffers)))
+#+end_src
 
 ** +Four+, +Five+, +Six,+ +Five+, Functions, ...
 
@@ -125,4 +143,4 @@ find them as useful as I do.
  
 
  Enjoy.
- Erica/Zenie.
+ Zenie.
