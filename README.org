@@ -87,6 +87,10 @@ where things develop and then move away.  These functions have been
 inspirational in the development of grid select and the code shows it.
 These current functions could not be simpler.
 
+The buffer functions all keep the same history which is also persisted
+so that they can present their lists in the order of most recent. It's not
+a fancy mechanism but it works.
+
 There are two face sets, one for the goto buffers and one for danger actions
 like kill buffers.  Those faces were quickly made using the warning and
 error faces.
