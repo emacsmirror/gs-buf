@@ -4,7 +4,8 @@
 Having fun with useful and creative functions using =Grid-select=.
 
 This is a small set of functions using [[https://codeberg.org/ZeniesQis/grid-select.git][Grid-select]] to create and switch
-perspectives, buffers, Popper buffers,  splitting windows,...
+buffers, Popper buffers,  splitting windows,... It keeps changing and
+functions and features move on to better homes. 
 
 ** Introduction
 
@@ -14,20 +15,21 @@ my perspectives and buffers.
 
 This project seems to be a place of experimentation, already 2 functions
 have disappeared to be integrated elsewhere.  The =Persp-switch= functions
-found a new home in the =persp-topics= package.
-
-I haven't gone to great lengths to make these too friendly. I've just been
-writing things quickly to see how they go.
-The font faces are hardcoded and not settable.  
+found a new home in the =persp-topics= package.  The history / most recent
+select code made it's way into grid select and it's just there to use by
+anyone.
 
 I'm starting to use Popper, so I thought a simpler, more minimized
 buffer selection system would be nice.
 
 I also played around with some face definitions to make them look nice.
+All of which made their way to grid-select.
 
 This seems to be growing still. I keep finding new things to try or to add.
 I've also found inspiration in these experiments, I like the way this little
 project enables discovery.
+
+Most of the functions here have to do with managing buffers.
 
 To use gs-fun put it into your load-path and require it.
 
@@ -71,25 +73,23 @@ The buffer select grids have a few actions defined. These are set in the
 variable =gs-fun-buffer-actions=. 
 
 - Popper!    Go to  a select grid of popper buffers.
+- Find!        An interactive =find-file=.
 - Kill!          Go to select grid where selections are killed
 - Consult!  Open =consult-buffer=.   
  
 #+begin_src emacs-lisp
 (setq gs-fun-buffer-actions '((Popper! . gs-fun-goto-popper-buffers)
+                                                  (Find! .  gs-fun-find-file)
                                                   (Consult! . consult-buffer)
                                                   (Kill! . gs-fun-kill-buffers)))
 #+end_src
 
 ** +Four+, +Five+, +Six,+ +Five+, Functions, ...
 
-These keep growing and shrinking. Gs-fun seems to be a sort of incubator
-where things develop and then move away.  These functions have been
-inspirational in the development of grid select and the code shows it.
-These current functions could not be simpler.
+These keep growing and shrinking.
 
-The buffer functions all keep the same history which is also persisted
-so that they can present their lists in the order of most recent. It's not
-a fancy mechanism but it works.
+The buffer functions all keep the same history through grid-selects history
+and most recently used mechanism, which it stole from here.
 
 There are two face sets, one for the goto buffers and one for danger actions
 like kill buffers.  Those faces were quickly made using the warning and
@@ -130,21 +130,15 @@ split-right, split-below, delete, and delete-all-others.  It's actually
 pretty nice.  The code was super simple. Just a list of words and
 a cond statement.
 
-*** gs-fun-window-actions
-
-This is the same function as above, but uses =grid-select-actions=
-instead of =grid-select=.  The function =grid-select-actions= was
-inspired by the =gs-fun-windows= function above.
-
 ** Summary
 
- This was pretty simple to put together, and now I'm on the lookout
+ This was pretty simple to put together, I've rewritten it a few times
+ and it keeps getting simpler and better. Now I'm on the lookout
  for more places to use grid-select with buffers and perspectives.
 
 The code is super simple and I can see that the possibilities are
 sort of endless. I hope these serve as good examples and others
 find them as useful as I do.
  
-
  Enjoy.
  Zenie.
