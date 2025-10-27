@@ -212,6 +212,15 @@ is popper-group-by-perspective."
          (gs-fun-popper-buffers))
         :reverse 1))
 
+
+(defun gs-fun-file-buffers ()
+  "Returns a list of buffers visiting files."
+  (thread-last (buffer-list)
+               (mapcar #'(lambda (k)
+                           (if (buffer-file-name k)
+                               (buffer-name k))))
+               (delete nil)))
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;Consult sources, maybe preview someday.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
