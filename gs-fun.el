@@ -65,6 +65,7 @@
 (require 'f)
 
 (defvar gs-fun-buffer-actions '((Popper! . gs-fun-goto-popper-buffers)
+                          (Find! . find-file)
                           (Consult! . consult-buffer)
                           (Kill! . gs-fun-kill-buffers))
   "Actions for the goto buffer selects.")
@@ -99,13 +100,13 @@
 ;;with at action function and it's own list. It could be completely
 ;;generic, maybe with a bool to say if it should have a warning face.
 
-
 (defun gs-fun-goto-buffer ()
   "Use grid-select to goto a buffer in this perspective."
   (interactive)
   (message "Switch to buffer.")
   (grid-select :items (gs-fun-list-buffers)
                :action 'switch-to-buffer
+               :action-list gs-fun-buffer-actions
                :history-key :buffer
                :current-item (buffer-name)
                :column-width gs-fun-buffer-name-column-size
@@ -278,23 +279,6 @@ is popper-group-by-perspective."
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defun gs-fun-windows ()
-  "A grid-select to split, balance and delete windows."
-  (interactive)
-  (let ((choice (grid-select
-                 :items '(balance split-right split-below delete-others delete)
-                 :grid-face 'grid-select-grid-faceL
-                 :current-face 'grid-select-current-faceL
-                 :empty-face 'grid-select-empty-faceL)))
-    
-    (when choice
-      (cond
-       ((eq choice 'balance) (balance-windows))
-       ((eq choice 'split-below) (split-window-below))
-       ((eq choice 'split-right) (split-window-right))
-       ((eq choice 'delete) (delete-window))
-       ((eq choice 'delete-others) (delete-other-windows))))))
-
-(defun gs-fun-window-actions ()
   "A grid-select to split, balance and delete windows.
 Uses \='grid-select-actions\=' instead of grid-select."
   (interactive)
