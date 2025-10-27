@@ -62,21 +62,12 @@
 (require 'perspective)
 (require 'popper)
 (require 'consult)
+(require 'f)
 
 (defvar gs-fun-buffer-actions '((Popper! . gs-fun-goto-popper-buffers)
                           (Consult! . consult-buffer)
                           (Kill! . gs-fun-kill-buffers))
   "Actions for the goto buffer selects.")
-
-(defvar gs-fun-buffer-hist-size 100
-  "The size limit for the buffer history.")
-
-(defvar gs-fun-save-buffer-hist-file-name gs-fun-buffer-history
-  
-  "The filename to save the buffer history")
-
-(defvar gs-fun-buffer-history '()
-  "The actual list of recent buffers. Most recent first.")
 
 (defvar gs-fun-buffer-name-column-size 24
   "The column size for displaying buffer names.")
@@ -112,50 +103,56 @@
 (defun gs-fun-goto-buffer ()
   "Use grid-select to goto a buffer in this perspective."
   (interactive)
-  (gs-fun-save-buffer-history 
-   (grid-select-actions+ (gs-fun-list-buffers) 'switch-to-buffer
-                         nil
-                         gs-fun-buffer-name-column-size
-                         gs-fun-goto-buffer-grid-face
-                         gs-fun-goto-buffer-current-face
-                         gs-fun-goto-buffer-empty-face)))
+  (message "Switch to buffer.")
+  (grid-select :items (gs-fun-list-buffers)
+               :action 'switch-to-buffer
+               :history-key :buffer
+               :current-item (buffer-name)
+               :column-width gs-fun-buffer-name-column-size
+               :grid-face gs-fun-goto-buffer-grid-face
+               :current-face gs-fun-goto-buffer-current-face
+               :empty-face gs-fun-goto-buffer-empty-face))
 
 (defun gs-fun-goto-buffer-no-popper-bufs ()
   "Use grid-select to goto a buffer in this perspective."
   (interactive)
-  (gs-fun-save-buffer-history 
-   (grid-select-actions+ (gs-fun-buffers-minus-popper-buffers)
-                         'gs-fun-switch-to-buffer
-                         gs-fun-buffer-actions
-                         gs-fun-buffer-name-column-size
-                         gs-fun-goto-buffer-grid-face
-                         gs-fun-goto-buffer-current-face
-                         gs-fun-goto-buffer-empty-face)))
+  (message "Switch to buffer.")
+  (grid-select :items (gs-fun-buffers-minus-popper-buffers)
+               :action 'gs-fun-switch-to-buffer
+               :action-list gs-fun-buffer-actions
+               :history-key :buffer
+               :current-item (buffer-name)
+               :column-width gs-fun-buffer-name-column-size
+               :grid-face gs-fun-goto-buffer-grid-face
+               :current-face gs-fun-goto-buffer-current-face
+               :empty-face gs-fun-goto-buffer-empty-face))
 
 (defun gs-fun-goto-popper-buffers ()
   "Go to a popper buffer if there are any.
 Working with buffer names, not the buffers themselves. Provides a menu
 in the mini-buffer if the buffer chosen is not alive."
   (interactive)
-  (gs-fun-save-buffer-history 
-   (grid-select-actions+ (gs-fun-popper-buffers)
-                         'gs-fun-popper-open-latest
-                         nil
-                         gs-fun-buffer-name-column-size
-                         gs-fun-goto-buffer-grid-face
-                         gs-fun-goto-buffer-current-face
-                         gs-fun-goto-buffer-empty-face)))
+  (message "Pop to Popper buffer.")
+  (grid-select :items (gs-fun-popper-buffers)
+               :action 'gs-fun-popper-open-latest
+               :history-key :buffer
+               :current-item (buffer-name)
+               :column-width gs-fun-buffer-name-column-size
+               :grid-face gs-fun-goto-buffer-grid-face
+               :current-face gs-fun-goto-buffer-current-face
+               :empty-face gs-fun-goto-buffer-empty-face))
 
 (defun gs-fun-kill-buffers ()
   "A recursive function to select and kill buffers.
 It will stop when no choice is made."
   (interactive)
-  (when (grid-select-actions+ (gs-fun-list-buffers) 'kill-buffer
-                              nil
-                              gs-fun-buffer-name-column-size
-                              gs-fun-danger-grid-face
-                              gs-fun-danger-current-face
-                              gs-fun-danger-empty-face)
+  (message "Kill Buffers")
+  (when (grid-select :items (gs-fun-list-buffers)
+                     :action 'kill-buffer
+                     :column-width gs-fun-buffer-name-column-size
+                     :grid-face gs-fun-danger-grid-face
+                     :current-face gs-fun-danger-current-face
+                     :empty-face gs-fun-danger-empty-face)
     (gs-fun-kill-buffers)))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -165,10 +162,10 @@ It will stop when no choice is made."
   "Switch to buffer with BUFFER-NAME.
 If buffer has a window go to that window instead of bringing
 the buffer here."
-  (let ((window (get-buffer-window (get-buffer buffer-name)))))
-  (if window 
-      (select-window window)
-    (switch-to-buffer buffer-name)))
+  (let ((window (get-buffer-window (get-buffer buffer-name))))
+    (if window 
+        (select-window window)
+      (switch-to-buffer buffer-name))))
 
 (defun gs-fun-popper-open-latest (buffer)
   "Action function for loading a popper BUFFER when found."
@@ -181,8 +178,7 @@ the buffer here."
 (defun gs-fun-list-buffers ()
   "List the buffers for the current perspective.
 In reverse to get the non *--* buffers first."
-  (gs-fun-most-recent-buffer-order
-   (sort (persp-get-buffer-names) :reverse 1)))
+  (sort (persp-get-buffer-names) :reverse 1))
 
 (defun gs-fun-popper-buffers ()
   "Get a list of the Popper buffers in this popper group.
@@ -197,101 +193,20 @@ is popper-group-by-perspective."
          (buffers (alist-get group popper-buried-popup-alist nil nil 'equal)))
 
     (if buffers
-        (gs-fun-most-recent-buffer-order
-         (mapcar #'(lambda (x) (buffer-name (cdr x)))
-                 buffers))
+        (mapcar #'(lambda (x) (buffer-name (cdr x)))
+                buffers)
       nil)))
 
 (defun gs-fun-buffers-minus-popper-buffers ()
   "Give the perspective buffer list minus any Popper buffers."
-  (gs-fun-most-recent-buffer-order
-   (sort (seq-difference
-          (persp-get-buffer-names)
-          (gs-fun-popper-buffers))
-         :reverse 1)))
+  (sort (seq-difference
+         (persp-get-buffer-names)
+         (gs-fun-popper-buffers))
+        :reverse 1))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; Buffer History functions
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-(defun gs-fun-buffer-history-file ()
-  "Return the full path to the buffer history file."
-  (expand-file-name gs-fun-save-buffer-hist-file-name user-emacs-directory) )
-
-(defun gs-fun-load-buffer-history ()
-  "Load the gs-fun buffer history if it exists."
-  (let ((file-name (gs-fun-buffer-history-file)))
-    (when (f-file? file-name
-                   (load file-name)))))
-
-(defun gs-fun-persist-buffer-history ()
-  "Persist the buffer history in the \='user-emacs-directory\='."
-  (with-temp-file (gs-fun-buffer-history-file)
-    (insert
-     (format
-      ";;; %s --- The gs-fun-buffer-history  -*- lexical-binding:t -*-\n"
-      gs-fun-save-buffer-hist-file-name)
-     
-     ";;; Commentary: The save buffer history for recent-buffer ordering.\n"
-     ";;; Code:\n"
-
-     (format "(setq gs-fun-buffer-history '%s)\n"
-             (take gs-fun-buffer-hist-size gs-fun-buffer-history))
-     
-     (format ";;; %s ends here." gs-fun-save-buffer-hist-file-name))))
-
-(defun gs-fun-save-buffer-history (buffer-name)
-  "Save the BUFFER-NAME to the history variable.
-This will save any action names as well but those
-will never appear in a buffer list, so will always
-fall out when getting the list ordered by most recent."
-  (message "save-buffer history %s" buffer-name)
-  (when buffer-name 
-    (setq gs-fun-buffer-history (append (list buffer-name) gs-fun-buffer-history))
-    (message "history %s" gs-fun-buffer-history)
-    (gs-fun-persist-buffer-history))
-  buffer-name)
-
-(defun gs-fun-some-intersection-pred (value test-list)
-  "Find if VALUE is in TEST-LIST return it if so."
-  (cl-some #'(lambda (y)
-               (when (equal y value)
-                 y))
-           test-list))
-
-(defun gs-fun-ordered-intersection (olist test-list)
-  "Return a list that is the intersection of the two lists.
-Returns the same order as the OLIST. Tests each entry of OLIST against
-the contents of TEST-LIST."
-  (delete nil
-          (mapcar #'(lambda (x)
-                      (gs-fun-some-intersection-pred x test-list))
-                  olist)))
-
-(defun gs-fun-most-recent-buffer-order (buffer-list)
-  "Order the BUFFER-LIST, most recent first."
-  (let* ((buffer-hist (seq-uniq gs-fun-buffer-history))
-         ;; (first-buf (car buffer-hist))
-         ;; (most-recent (append (cdr buffer-hist) (list first-buf)))
-         (full-list (seq-uniq (append buffer-hist buffer-list)))
-         (intersection (gs-fun-ordered-intersection full-list buffer-list))
-         (recent-list (if (equal (buffer-name) (car intersection))
-                          (append (cdr intersection)
-                                  (list (car intersection)))
-                        intersection)))
-
-    ;;     (message "recent:\n Current buffer: %s\n Full: %s\n
-    ;; bufferlist: %s\n int: %s\n final %s\n"
-    ;;              (buffer-name)
-    ;;              full-list buffer-list
-    ;;              intersection
-    ;;              recent-list)
-
-    recent-list))
-
-
-;; Load the history file if there is one.
-(gs-fun-load-buffer-history)
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;Consult sources, maybe preview someday.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 ;; Working on using consult sources to present lists.
 ;; The collection at this point has the entire collection
@@ -366,10 +281,10 @@ the contents of TEST-LIST."
   "A grid-select to split, balance and delete windows."
   (interactive)
   (let ((choice (grid-select
-                 '(balance split-right split-below delete-others delete) nil
-                 'grid-select-face1L
-                 'grid-select-face3L
-                 'grid-select-default-faceL)))
+                 :items '(balance split-right split-below delete-others delete)
+                 :grid-face 'grid-select-grid-faceL
+                 :current-face 'grid-select-current-faceL
+                 :empty-face 'grid-select-empty-faceL)))
     
     (when choice
       (cond
@@ -389,11 +304,11 @@ Uses \='grid-select-actions\=' instead of grid-select."
                        (delete-others . delete-other-windows)
                        (delete . delete-window))))
     
-    (grid-select-actions action-list
-                         nil
-                         'grid-select-face1L
-                         'grid-select-face3L
-                         'grid-select-default-faceL)))
+    (grid-select :action-list action-list
+                 :grid-face 'grid-select-grid-faceL
+                 :current-face 'grid-select-current-faceL
+                 :empty-face'grid-select-empty-faceL)))
+
 
 (provide 'gs-fun)
 ;;; gs-fun.el ends here.
