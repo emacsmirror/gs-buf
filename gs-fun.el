@@ -104,7 +104,7 @@
   "Use grid-select to goto a buffer in this perspective."
   (interactive)
   (message "Switch to buffer.")
-  (grid-select :items (gs-fun-list-buffers)
+  (grid-select :items (gs-fun-list-persp-buffers)
                :action 'switch-to-buffer
                :action-list gs-fun-buffer-actions
                :history-key :buffer
@@ -148,7 +148,7 @@ in the mini-buffer if the buffer chosen is not alive."
 It will stop when no choice is made."
   (interactive)
   (message "Kill Buffers")
-  (when (grid-select :items (gs-fun-list-buffers)
+  (when (grid-select :items (gs-fun-list-persp-buffers)
                      :action 'kill-buffer
                      :column-width gs-fun-buffer-name-column-size
                      :grid-face gs-fun-danger-grid-face
@@ -183,10 +183,14 @@ the buffer here."
       (with-current-buffer buffer
         (run-hooks 'popper-open-popup-hook)))))
 
-(defun gs-fun-list-buffers ()
+(defun gs-fun-list-persp-buffers ()
   "List the buffers for the current perspective.
 In reverse to get the non *--* buffers first."
   (sort (persp-get-buffer-names) :reverse 1))
+
+(defun gs-fun-persp-file-buffers ()
+  "Return a list of persp-buffers visiting files."
+  (gs-fun-file-buffer-filter  (persp-get-buffers)))
 
 (defun gs-fun-popper-buffers ()
   "Get a list of the Popper buffers in this popper group.
@@ -212,6 +216,13 @@ is popper-group-by-perspective."
          (gs-fun-popper-buffers))
         :reverse 1))
 
+(defun gs-fun-file-buffer-filter (buffers)
+  "Returns a list of BUFFERS visiting files."
+  (thread-last buffers
+               (mapcar #'(lambda (k)
+                           (if (buffer-file-name k)
+                               (buffer-name k))))
+               (delete nil)))
 
 (defun gs-fun-file-buffers ()
   "Returns a list of buffers visiting files."
