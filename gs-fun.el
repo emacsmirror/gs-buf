@@ -65,7 +65,7 @@
 (require 'f)
 
 (defvar gs-fun-buffer-actions '((Popper! . gs-fun-goto-popper-buffers)
-                          (Find! . find-file)
+                          (Find! . gs-fun-find-file)
                           (Consult! . consult-buffer)
                           (Kill! . gs-fun-kill-buffers))
   "Actions for the goto buffer selects.")
@@ -159,12 +159,19 @@ It will stop when no choice is made."
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Buffer helper functions.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(defun gs-fun-find-file ()
+  "Find a file with a prompt.
+Can be called programmatically, to get the
+same behavior as \='find-file\=' interactive."
+  (find-file-read-args "Find file: "
+                       (confirm-nonexistent-file-or-buffer)))
+
 (defun gs-fun-switch-to-buffer (buffer-name)
   "Switch to buffer with BUFFER-NAME.
 If buffer has a window go to that window instead of bringing
 the buffer here."
   (let ((window (get-buffer-window (get-buffer buffer-name))))
-    (if window 
+    (if window
         (select-window window)
       (switch-to-buffer buffer-name))))
 
