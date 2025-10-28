@@ -101,7 +101,7 @@
 ;;generic, maybe with a bool to say if it should have a warning face.
 
 (defun gs-fun-goto-buffer ()
-  "Use grid-select to goto a buffer in this perspective."
+  "Use `grid-select' to goto a buffer in this perspective."
   (interactive)
   (message "Switch to buffer.")
   (grid-select :items (gs-fun-list-persp-buffers)
@@ -115,7 +115,7 @@
                :empty-face gs-fun-goto-buffer-empty-face))
 
 (defun gs-fun-goto-buffer-no-popper-bufs ()
-  "Use grid-select to goto a buffer in this perspective."
+  "Use `grid-select' to goto a buffer in this perspective."
   (interactive)
   (message "Switch to buffer.")
   (grid-select :items (gs-fun-buffers-minus-popper-buffers)
@@ -189,13 +189,13 @@ In reverse to get the non *--* buffers first."
   (sort (persp-get-buffer-names) :reverse 1))
 
 (defun gs-fun-persp-file-buffers ()
-  "Return a list of persp-buffers visiting files."
+  "Return a list of `persp-buffers' visiting files."
   (gs-fun-file-buffer-filter  (persp-get-buffers)))
 
 (defun gs-fun-popper-buffers ()
   "Get a list of the Popper buffers in this popper group.
-Actually it is only grouped by perspective if the popper-group-function
-is popper-group-by-perspective."
+Actually it is only grouped by perspective if the `popper-group-function'
+is `popper-group-by-perspective'."
   
   ;; find the buried ones, otherwise they don't become popper buffers
   ;; until you visit them.
@@ -306,8 +306,8 @@ is popper-group-by-perspective."
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defun gs-fun-windows ()
-  "A grid-select to split, balance and delete windows.
-Uses \='grid-select-actions\=' instead of grid-select."
+  "A `grid-select' to split, balance and delete windows.
+Uses \='grid-select-actions\=' instead of `grid-select'."
   (interactive)
   (let ((action-list '((balance . balance-windows)
                        (split-right . split-window-right)
