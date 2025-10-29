@@ -37,7 +37,23 @@ To use gs-fun put it into your load-path and require it.
 (require 'gs-fun)
 #+end_src
 
- 
+** The buffer list backend
+
+This has been refactored and now suports multiple sources and filters.
+The variable =gs-fun-buffer-source= can be set to =:perspective=, =projectile=, and =:project=.
+Additionally there is =:all= which is the same as nil.
+
+there are three settings for filters.  =:files=, =:files-or-process= which if you have asked
+for one there is no reason for the other.  The third is =:no-popper= which also has
+a default setting.
+
+All the upper level functions take keyword arguments:
+
+- =:source=    Sets the source of the buffer list.
+- =:files=        If true filters for file buffers.
+- =:file-or-process=  If true filters for file and process buffers
+- =:no-popper=   If true removes any current popper buffers using the same source.
+
 ** Grid-select
 
 All the interfaces here are through =grid-select= I used perspectives and
@@ -70,21 +86,28 @@ The following settings are provided by default.
 ** Actions.
 
 The buffer select grids have a few actions defined. These are set in the
-variable =gs-fun-buffer-actions=. 
+variable =gs-fun-buffer-actions=.   Popper buffer select uses the variable
+=gs-fun-popper-actions=.
 
 - Popper!    Go to  a select grid of popper buffers.
 - Find!        An interactive =find-file=.
 - Kill!          Go to select grid where selections are killed
 - Consult!  Open =consult-buffer=.   
- 
+
+The popper buffer goto has Bury-all! and Open-all! actions.
+
 #+begin_src emacs-lisp
 (setq gs-fun-buffer-actions '((Popper! . gs-fun-goto-popper-buffers)
                                                   (Find! .  gs-fun-find-file)
                                                   (Consult! . consult-buffer)
                                                   (Kill! . gs-fun-kill-buffers)))
+
+(setq gs-fun-popper-actions
+                           '((Bury-all! . popper--bury-all)
+                              (Open-all! . popper-open-all)))
 #+end_src
 
-** +Four+, +Five+, +Six,+ +Five+, Functions, ...
+** +Four+, +Five+, +Six,+ +Five+, Four Functions, ...
 
 These keep growing and shrinking.
 
@@ -98,22 +121,21 @@ error faces.
 The kill-buffers function is recursive and works nicely for deleting a few
 buffers at once.
 
+The backend for these just got refactored. Down to 3 interactive buffer
+functions.
+
 *** gs-fun-goto-buffer
 
 A perspective buffer select-grid.  Ordered such that the * buffers are
 in the outer rings.
 
-*** gs-fun-goto-popper-buffers
+*** gs-fun-goto-popper-buffer
 
 A select-grid of just the buried Popper buffers. It uses
 the juicy bits of Popper's open-latest function.
 
 This will be for the current perspective if you have set
 the =popper-group-function= to =popper-group-by-perspective=.
-
-*** gs-fun-goto-buffer-no-popper-bufs
-
-This is all the perspective buffers minus all the popper buffers.
 
 *** gs-fun-kill-buffers
 
@@ -129,6 +151,9 @@ could be cool for that.  This function does that.  It has balance,
 split-right, split-below, delete, and delete-all-others.  It's actually
 pretty nice.  The code was super simple. Just a list of words and
 a cond statement.
+
+This now has =auto-select= turned on and each selection has a unique
+capitol letter making it a one keystroke grid select.
 
 ** Summary
 
