@@ -198,8 +198,8 @@ popper buffers from the list."
   (when (grid-select :items (gs-fun-buffer-names
                              :source source
                              :files files
-                             :file-or-process
-                             :no-popper)
+                             :file-or-process file-or-process
+                             :no-popper no-popper)
                      :action 'kill-buffer
                      :column-width gs-fun-buffer-name-column-size
                      :grid-face gs-fun-danger-grid-face
