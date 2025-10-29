@@ -70,6 +70,12 @@
                           (Kill! . gs-fun-kill-buffers))
   "Actions for the goto buffer selects.")
 
+(defvar gs-fun-popper-action-list '((Bury-all! . popper--bury-all)
+                              (Open-all! . popper-open-all))
+  "The action list to append to the `gs-fun--goto-popper-buffers' `grid-select'.
+The Key values here will be shown along with the active popper-buffers
+and will call the functions given if chosen.")
+
 (defvar gs-fun-buffer-name-column-size 24
   "The column size for displaying buffer names.")
 
@@ -136,6 +142,7 @@ in the mini-buffer if the buffer chosen is not alive."
   (message "Pop to Popper buffer.")
   (grid-select :items (gs-fun-popper-buffers)
                :action 'gs-fun-popper-open-latest
+               :action-list gs-fun-popper-action-list
                :history-key :buffer
                :current-item (buffer-name)
                :column-width gs-fun-buffer-name-column-size
@@ -307,17 +314,20 @@ is `popper-group-by-perspective'."
 
 (defun gs-fun-windows ()
   "A `grid-select' to split, balance and delete windows.
-Uses \='grid-select-actions\=' instead of `grid-select'."
+Uses \='grid-select-actions\=' instead of `grid-select'.
+Actions are named for single letter selection. Auto-select
+is turned on."
   (interactive)
-  (let ((action-list '((balance . balance-windows)
-                       (split-right . split-window-right)
-                       (split-below . split-window-below)
-                       (delete-others . delete-other-windows)
-                       (delete . delete-window))))
+  (let ((action-list '((Balance . balance-windows)
+                       (split-Right . split-window-right)
+                       (split-beLow . split-window-below)
+                       (delete-Others . delete-other-windows)
+                       (Delete . delete-window))))
     
     (grid-select :action-list action-list
                  :grid-face 'grid-select-grid-faceL
                  :current-face 'grid-select-current-faceL
+                 :auto-select 1
                  :empty-face'grid-select-empty-faceL)))
 
 
