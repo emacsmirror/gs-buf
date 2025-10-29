@@ -76,6 +76,10 @@ The default behavior with nil will be :all.")
 Set to t if you use Popper and don't want popper buffers in your buffer
 list.")
 
+(defvar gs-fun-buffer-auto-select nil
+  "Choose to use auto-select or not, in buffer selection.
+Does not apply to the Kill the selector.")
+
 (defvar gs-fun-buffer-actions '((Popper! . gs-fun-goto-popper-buffers)
                           (Find! . gs-fun-find-file)
                           (Consult! . consult-buffer)
@@ -161,7 +165,8 @@ popper buffers from the list."
                :column-width gs-fun-buffer-name-column-size
                :grid-face gs-fun-goto-buffer-grid-face
                :current-face gs-fun-goto-buffer-current-face
-               :empty-face gs-fun-goto-buffer-empty-face))
+               :empty-face gs-fun-goto-buffer-empty-face
+               :auto-select gs-fun-buffer-auto-select))
 
 (defun gs-fun-goto-popper-buffer (&optional source)
   "Go to a popper buffer in list from SOURCE if there are any.
@@ -177,7 +182,8 @@ in the mini-buffer if the buffer chosen is not alive."
                :column-width gs-fun-buffer-name-column-size
                :grid-face gs-fun-goto-buffer-grid-face
                :current-face gs-fun-goto-buffer-current-face
-               :empty-face gs-fun-goto-buffer-empty-face))
+               :empty-face gs-fun-goto-buffer-empty-face
+               :auto-select gs-fun-buffer-auto-select))
 
 (cl-defun gs-fun-kill-buffers (&key source files file-or-process no-popper)
   "A recursive function to select and kill buffers.

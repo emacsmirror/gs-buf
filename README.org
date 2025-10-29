@@ -107,6 +107,15 @@ The popper buffer goto has Bury-all! and Open-all! actions.
                               (Open-all! . popper-open-all)))
 #+end_src
 
+** Auto-select for buffers
+
+Auto-select can be turned on or off with =gs-fun-buffer-auto-select=.
+This does *not apply* to to the =kill-buffers= selector.
+
+#+begin_src emacs-lisp
+(setq gs-fun-buffer-auto-select tl)
+#+end_src
+
 ** +Four+, +Five+, +Six,+ +Five+, Four Functions, ...
 
 These keep growing and shrinking.
