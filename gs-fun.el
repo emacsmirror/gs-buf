@@ -80,14 +80,14 @@ list.")
   "Choose to use auto-select or not, in buffer selection.
 Does not apply to the Kill the selector.")
 
-(defvar gs-fun-buffer-actions '((Popper! . gs-fun-goto-popper-buffers)
+(defvar gs-fun-buffer-actions '((Popper! . gs-fun-goto-popper-buffer)
                           (Find! . gs-fun-find-file)
                           (Consult! . consult-buffer)
                           (Kill! . gs-fun-kill-buffers))
   "Actions for the goto buffer selects.")
 
 (defvar gs-fun-popper-actions '((Bury-all! . popper--bury-all)
-                          (Open-all! . popper-open-all))
+                          (Open-all! . popper--open-all))
   "The action list to append to the `gs-fun--goto-popper-buffers' `grid-select'.
 The Key values here will be shown along with the active popper-buffers
 and will call the functions given if chosen.")
