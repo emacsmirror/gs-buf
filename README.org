@@ -54,6 +54,17 @@ All the upper level functions take keyword arguments:
 - =:file-or-process=  If true filters for file and process buffers
 - =:no-popper=   If true removes any current popper buffers using the same source.
 
+Useful buffer-list functions are:
+
+Only the names are possibly filtered by popper buffers.  Filtering popper
+buffers requires comparing the buffer list against the popper buffer list.
+
+- =gs-fun-buffer-names= Get the list of optionally filtered buffer names.
+- =gs-fun-buffers=   Get the list of buffers from the source, optionally filtered.
+- =gs-fun-popper-buffers=   Get the list of Popper buffers.
+
+I have found these functions to be generally useful.
+
 ** Grid-select
 
 All the interfaces here are through =grid-select= I used perspectives and
@@ -164,11 +175,19 @@ a cond statement.
 This now has =auto-select= turned on and each selection has a unique
 capitol letter making it a one keystroke grid select.
 
+I have also added the four directions of =wind-move= with names
+with an =!= which turns it into a movement grid.
+
+This now also uses the grid-select option of =:continue=.  This causes
+grid-select to recurse as long as it has an action to do until cancelled.
+If a choice without an action is made, it stops andreturns the choice.
+
 ** Summary
 
- This was pretty simple to put together, I've rewritten it a few times
- and it keeps getting simpler and better. Now I'm on the lookout
- for more places to use grid-select with buffers and perspectives.
+ This has been a great experimental platform to test and drive
+ development of =grid-select=. It's been rewritten it a few times and it
+ keeps getting simpler and better. Now I'm on the lookout for more
+ places to use grid-select with buffers and perspectives.
 
 The code is super simple and I can see that the possibilities are
 sort of endless. I hope these serve as good examples and others
