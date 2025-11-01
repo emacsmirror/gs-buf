@@ -38,6 +38,12 @@
 ;; the name of this to gs-fun., gs-fun-windows is a small
 ;; select grid for balance, split-right, split-below, delete and
 ;; delete-others.  It was an easy experiment and it's actually nice.
+;; This function has grown further as a tester of grid-select.
+;; Grid select  now has `continue' which is an internal recursion for
+;; grid-selects that do repeatable actions like `gs-fun-windows'.
+;; It also now has `auto-select' and 4 new choices which are:
+;; Up!, Right!, Down! Left!.  Typing ! completely changes the
+;; the grid to one for moving.
 ;;
 ;; Everything here uses grid-select.  There are also a few nice
 ;; faces that work well with Grid-Select
@@ -124,12 +130,17 @@ is turned on."
                        (split-Right . split-window-right)
                        (split-beLow . split-window-below)
                        (delete-Others . delete-other-windows)
-                       (Delete . delete-window))))
+                       (Delete . delete-window)
+                       (Up! . windmove-up)
+                       (Right! . windmove-right)
+                       (Down! . windmove-down)
+                       (Left! . windmove-left))))
     
     (grid-select :action-list action-list
                  :grid-face 'grid-select-grid-faceL
                  :current-face 'grid-select-current-faceL
                  :auto-select 1
+                 :continue 1
                  :empty-face'grid-select-empty-faceL)))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -192,8 +203,13 @@ Give a list of buffer names from SOURCE.
 SOURCE will default to `gs-fun-buffer-source'. Filter the list accordingly.
 FILES indicates file buffers only, FILE-OR-PROCESS true will return
 only buffers with files or processes. NO-POPPER will remove any
-popper buffers from the list."
+popper buffers from the list.
+
+Note: This might seem to be a good candidate for using `grid-select's continue
+parameter. But that parameter recurses and maintains the original list. It doesn't
+know the list has changed outside of it's little world. So we recurse here."
   (interactive)
+  
   (message "Kill Buffers")
   (when (grid-select :items (gs-fun-buffer-names
                              :source source
