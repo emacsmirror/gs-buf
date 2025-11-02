@@ -115,7 +115,48 @@ and will call the functions given if chosen.")
 (defvar gs-fun-danger-empty-face 'grid-select-empty-warning-face
   "The face to use on the empty cells for danger.")
 
+;;; Screenshots and screen capture settings.
 
+(defvar gs-fun-ffmpeg-capture-dir "~/Pictures"
+  "Default directory to put video captures.")
+
+(defvar gs-fun-ffmpeg-capture-buffer "*gs-fun-ffmpeg-capture*"
+  "The buffer name to run ffmpeg in when capturing the screen.")
+
+(defvar gs-fun-screenshot-buffer "*gs-fun-screenshot*"
+  "The buffer name to run the screenshot command.")
+
+(defvar gs-fun-ffmpeg-capture-process nil
+  "The process of the ffmpeg capture.")
+
+(defvar gs-fun-screenshot-dir "~/Pictures"
+  "The default directory for screenshots.")
+
+(defvar gs-fun-screenshot-delay 10
+  "The default delay time before taking a screenshot.")
+
+(defvar gs-fun-screen-capture-delay 0
+  "The delay to wait before starting ffmpeg for a screen capture.")
+
+(defvar gs-fun-default-screenshot-func 'gs-fun-image-magick-scrot
+  "The default screen shot function for `gs-fun-lazy-scrot'.")
+
+(setq gs-fun-default-screenshot-func 'gs-fun-image-magick-scrot)
+
+(defvar gs-fun-default-image-extension ".png"
+  "The defult image extension to use for screen shots.")
+
+(defvar gs-fun-default-screenshot-type :fullscreen
+  "The default screenshot type.")
+
+(defvar gs-fun-screenshot-types '(:fullscreen :current-window :select-window)
+  "The types of screenshots currently available.")
+
+(defvar gs-fun-active-window-buffer "*gs-fun-active-windows*"
+  "The buffer to use when running wmctrl to get active windows.")
+
+(defvar gs-fun-ffmpeg-buffer "*gs-fun-ffmpeg*"
+  "The buffer to use when running ffmpeg.")
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Miscellaneous interactive functions.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -137,10 +178,10 @@ is turned on."
                        (Left! . windmove-left))))
     
     (grid-select :action-list action-list
-                 :grid-face 'grid-select-grid-faceL
-                 :current-face 'grid-select-current-faceL
                  :auto-select 1
                  :continue 1
+                 :grid-face 'grid-select-grid-faceL
+                 :current-face 'grid-select-current-faceL
                  :empty-face'grid-select-empty-faceL)))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -407,6 +448,351 @@ the buffer here."
 ;; Other interactive functions.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Screenshots, screen capture. etc.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+;; These functions require external command line utilities be installed
+;; on your system.
+;;
+;; - ffmpeg   - screen video capture.
+;; - image-magick - screenshots
+;; - scrot    - screenshots
+;; - wmctrl   - to get active window list.
+;;
+;; Screenshots can be taken with image-magick or scrot.
+
+(add-to-list 'display-buffer-alist
+             (cons (rx-to-string gs-fun-screenshot-buffer)
+                   (cons 'display-buffer-no-window
+                         '((allow-no-window . t)))))
+
+(add-to-list 'display-buffer-alist
+             (cons (rx-to-string  gs-fun-ffmpeg-capture-buffer)
+                   (cons 'display-buffer-no-window
+                         '((allow-no-window . t)))))
+
+(defun gs-fun-check-scrot-ffmpeg-execs ()
+  "Check to ensure that executables are available.
+These functions need ffmpeg, image-magick, scrot and wmctrl."
+  (interactive)
+  (if (not (and (executable-find "ffmpeg")
+                (executable-find "import")
+                (executable-find "scrot")
+                (executable-find "wmctrl")))
+      (message
+       "GS-fun: Screenshots and screen capture need the following
+executables: ffmpeg, image-magick/import, scrot, and wmctrl.")))
+
+
+(defun gs-fun-scr-capt-ot ()
+  "A grid select for screen capture and screenshots.
+Uses ffmpeg, image-magick/import or scrot."
+
+  (let ((action-list
+         (list '("Stop!" . gs-fun-ffmpeg-capture-stop)
+               '("Scrot FS!" . gs-fun-lazy-fs)
+               '("Capture!" . gs-fun-ffmpeg-capture)
+               '("Scrot Select!" . gs-fun-lazy-select-window)
+               (cons (format "shot Delay %s" gs-fun-screenshot-delay) #'gs-fun-set-screenshot-delay)
+               (cons (format "capt Delay %s" gs-fun-screen-capture-delay) #'gs-fun-set-capture-delay)
+               '("Dired shots" . gs-fun-dired-scrots)
+               '("Dired capts" . gs-fun-dired-capts)
+               '("Trim End" . gs-fun-ffmpeg-trim-end))))
+    
+    (grid-select :action-list action-list
+                 :grid-face 'grid-select-grid-faceL
+                 :current-face 'grid-select-current-faceL
+                 :empty-face 'grid-select-empty-faceL)))
+
+(defun gs-fun-dired-scrots ()
+  "Dired on the default screenshot directory."
+  (dired gs-fun-screenshot-dir))
+
+(defun gs-fun-dired-capts ()
+  "Dired on the default screenshot directory."
+  (dired gs-fun-ffmpeg-capture-dir))
+
+(defun gs-fun-lazy-fs ()
+  "An even lazier fullscreen shot."
+  (gs-fun-lazy-scrot :screenshot-type :fullscreen))
+
+(defun gs-fun-lazy-select-window ()
+  "An even lazier selected-window shot."
+  (gs-fun-lazy-scrot :screenshot-type :select-window))
+
+(defun gs-fun-set-capture-delay ()
+  "A simple prompt to set the ffmpeg capture delay."
+  (setq gs-fun-screen-capture-delay
+        (read-number "ffmpeg capture delay: "
+                     gs-fun-screen-capture-delay)))
+
+(defun gs-fun-set-screenshot-delay ()
+  "A simple prompt to set the screenshot delay."
+  (setq gs-fun-screenshot-delay
+        (read-number "Screenshot delay: "
+                     gs-fun-screenshot-delay)))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; FFmpeg to capture video.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(defun gs-fun-ffmpeg-capture (filename &optional delay)
+  "Capture fullscreen video using ffmpeg.
+
+FILENAME is the file to save to.
+DELAY is how many seconds to wait before starting the capture.
+
+Example: ffmpeg -f x11grab -r 30 -s cif -i :0.0 capture.mp4
+Type Q to quit."
+  
+  (interactive
+   (list
+    (read-filename "File for screen capture: " gs-fun-ffmpeg-capture-dir)
+    (read-number "Delay start in seconds: " gs-fun-screen-capture-delay)))
+  
+  (let* ((delay (or delay gs-fun-screen-capture-delay))
+         (command-fmt "ffmpeg -f x11grab -r 30 -s cif -i :0.0 %s")
+         (file? (gs-fun-check-destination-file filename))
+         (command (format command-fmt filename))
+         (command (if (> 0 delay)
+                      (format "sleep %s; %s" delay command)
+                    command)))
+
+    (if (executable-find "ffmpeg")
+        (when (not file?)
+          (progn
+            (message "GS-fun: Starting ffmpeg screen capture: %s" command)
+            (setq gs-fun-ffmpeg-capture-process
+                  (start-process-shell-command "ffmpeg-capture"
+                                               gs-fun-ffmpeg-capture-buffer
+                                               command))))
+      (message "GS-fun: The executable: ffmpeg is needed for this function."))))
+
+(defun gs-fun-check-destination-file (filename)
+  "Check to see if the FILENAME exists and ask to delete it.
+Returns if the file still exists. t or nil."
+  (when (f-file? filename)
+    (if (yes-or-no-p (format "%s file exists, delete it? "))
+        (delete-file filename)
+      (message "Move the file or choose another and try again.")))
+  (f-file? filename))
+
+(defun gs-fun-ffmpeg-capture-stop ()
+  "Tell ffmpeg to quit."
+  (interactive)
+  (when gs-fun-ffmpeg-capture-process
+    (message "GS-fun: Stopping ffmpeg screen capture: %s"
+             gs-fun-ffmpeg-capture-process)
+    
+    (signal-process gs-fun-ffmpeg-capture-process 'STOP)
+    (delete-process gs-fun-ffmpeg-capture-process)
+    (setq gs-fun-ffmpeg-capture-process nil)))
+
+(defun gs-fun-ffmpeg-trim-end (input-file output-file seconds)
+  "Trim the end of the INPUT-FILE by SECONDS into the OUTPUT-FILE."
+  (interactive
+   (read-file-name "Input video: ")
+   (read-file-name "Output video: ")
+   (read-number "Number of seconds to trim: " 10))
+  
+  (if (executable-find "ffmpeg")
+      (let* ((input-file (or input-file
+                             (read-file-name "Input video: ")))
+             (output-file (or :output-file
+                            (read-file-name "Output video: ")))
+             (seconds (or :output-file
+                        (read-number "Number of seconds to trim: " 10)))
+             (command (format "ffmpeg -sseof -%s -i %s -c copy %s"
+                              seconds input-file output-file) ))
+        (message "GS-fun: Trimming the end of a video: %s" command)
+        (async-shell-command command))
+    (message "GS-fun: The executable: ffmpeg is needed for this function.")))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Image-magick for screenshots
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(defun gs-fun-image-magick-scrot (filename &optional screenshot-type delay)
+  "Take a screenshot with image-magick.
+FILENAME is the file to save to.
+SCREENSHOT-TYPE is fullscreen, current-window or `select-window'.
+Note that :current-window is not directly supported. Image-magick
+can take window ID's or titles, but that is an extra step.
+
+DELAY is how many seconds to wait before taking the screenshot.
+For image-magick that is a sleep command just before the
+call to import. The command is an sync-shell-command so
+that means it will be sleeping there instead of in Emacs.
+
+Everything except FILENAME has defaults it can fall back to.
+
+Example CLI commands:
+To get a selection...
+import image.png
+
+To get the whole screen.
+import -window root image.png.
+
+Capture an open window with its ID or title.
+$ import -window \"Calculator\" image.png."
+
+  (interactive
+   (list
+    (read-filename "File for screen shot: " gs-fun-screenshot-capture-dir)
+    (completing-read "full-screen or window: " gs-fun-screenshot-types)
+    (read-number "Delay shot in seconds: " gs-fun-screenshot-delay)))
+
+  (if (executable-find "import")
+      (let* ((command (gs-fun-format-image-magick-cmd
+                       screenshot-type filename delay)))
+        (message "GS-fun: Taking image-magick screenshot: %s" command)
+        (async-shell-command command gs-fun-screenshot-buffer))))
+
+(defun gs-fun-format-image-magick-cmd (screenshot-type filename delay)
+  "Format the commandline for an image-magick screenshot.
+Using the SCREENSHOT-TYPE, FILENAME, and DELAY."
+  (let* ((screenshot-type (or screenshot-type gs-fun-default-screenshot-type))
+         (delay (or delay gs-fun-screenshot-delay))
+         ;; magick only knows window ids and titles.
+         ;; select-window is the default.
+         (window-title (when (equal screenshot-type :current-window)
+                         (gs-fun-select-window-title)))
+         
+         (first-arg (cond
+                     ((equal screenshot-type :fullscreen)
+                      "-window root")
+                     
+                     ((equal screenshot-type :current-window)
+                      (format "-window \"%s\"" window-title))
+                     
+                     (t "")))
+         
+         (command-fmt "import %s %s")
+         (command-fmt (if (< 0 delay)
+                          (format "sleep %s; %s" delay command-fmt)
+                        command-fmt)))
+    
+    (format command-fmt first-arg filename)))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Scrot for screenshots
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(defun gs-fun-scrot-scrot (filename &optional screenshot-type delay)
+  "Take a screenshot with scrot.
+FILENAME is the file to save to.
+SCREENSHOT-TYPE is fullscreen, current-window or `select-window'.
+DELAY is how many seconds to wait before taking the screenshot.
+
+Everything except FILENAME has defaults it can fall back to.
+
+Example CLI commands:
+scrot -u   -- current window.
+scrot -s   -- selection.
+scrot -d 10  -- delay 10 seconds.
+scrot image.jpg -- save to file."
+  
+  (interactive
+   (list
+    (read-filename "File for screen shot:" gs-fun-screenshot-capture-dir)
+    (completing-read "full-screen or window" gs-fun-screenshot-types)
+    (read-number "Delay for screenshot" gs-fun-screenshot-delay)))
+  
+  (if (executable-find "scrot")
+      (let* (command (gs-fun-format-scrot-cmd screenshot-type filename delay))
+        (message "GS-fun: Taking scrot screenshot: %s" command)
+        (async-shell-command command gs-fun-screenshot-buffer))
+    (message "GS-fun: The executable: scrot is needed for this function.")))
+
+(defun gs-fun-format-scrot-cmd (screenshot-type filename delay)
+  "Format the commandline for an image-magick screenshot.
+Using the SCREENSHOT-TYPE, FILENAME, and DELAY."
+  (let* ((screenshot-type (or screenshot-type gs-fun-default-screenshot-type))
+         (delay (or delay gs-fun-screenshot-delay))
+         
+         (args (cond
+                ((equal screenshot-type :full-screen) "")
+                ((equal screenshot-type :current-window) "-u")
+                ((equal screenshot-type :select-window) "-s")
+                (t "")))
+         
+         (args (if (< 0 delay)
+                   (format "%s -d %s" args delay)
+                 args))
+         
+         (command-fmt "scrot %s %s"))
+    
+    (format command-fmt args filename)))
+
+(cl-defun gs-fun-lazy-scrot (&key file func screenshot-type)
+  "Take a screenshot without too many questions.
+
+FILE can have an extension or not. If not it will take the one in
+`gs-fun-default-image-extension'. The name will be prompted for if not given,
+interactively or programatically.
+
+FUNC is the function to use for screen shots.The function should take a
+filename and type where type is one of the values in
+`gs-fun-screenshot-types'. The gs-fun functions that do that are `gs-fun-scrot-scrot'
+and gs-fun-magick-scrot. Either can be set as the default in
+`gs-fun-default-screenshot-func'.
+
+SCREENSHOT-TYPE is one of the values from `gs-fun-screenshot-types'. Note that
+gs-fun-magick-scrot does not support :current-window."
+  (interactive
+   (list
+    (read-no-blanks-input "Image file name" "foo")))
+  
+  (let* ((fname (or file (read-no-blanks-input "Image file name: " "foo")))
+         (file-has-ext (file-name-extension fname))
+         (filename (if file-has-ext fname (concat fname gs-fun-default-image-extension)))
+         (file-path (file-name-concat gs-fun-screenshot-dir filename))
+         (func (or func gs-fun-default-screenshot-func))
+         (type (or screenshot-type gs-fun-default-screenshot-type)))
+
+    (funcall func file-path type)))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Active windows list.  Uses the shell command wmctrl.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(defun gs-fun-window-cons (window-line)
+  "Split a line from wmctrl and create a cons.
+The cons will have the window ID and title.
+Argument WINDOW-LINE The line identifying a window with it's ID and title."
+  (let* ((split-line (split-string window-line " "))
+         (id (car split-line))
+         (title (string-join
+                 (delete ""
+                         (cddr (cddr split-line)))
+                 " ")))
+    
+    (when (and (< 0 (length id))
+               (< 0 (length title)))
+      (cons id title))))
+
+
+(defun gs-fun-active-windows ()
+  "Use wmctrl -lx to create a list of window id's with their titles."
+  (if (executable-find "wmctrl")
+      (progn
+        (with-current-buffer (get-create-buffer gs-fun-active-window-buffer))
+        (shell-command "wmctrl -lx" gs-fun-active-window-buffer)
+
+        (with-current-buffer "wmctrl-windows"
+          (delete nil
+                  (mapcar 'gs-fun-window-cons
+                          (split-string (buffer-string) "\n")))))
+    (message "GS-fun: The executable: wmctrl is needed for this function.")))
+
+(defun gs-fun-active-window-titles ()
+  "Return a list of active window titles."
+  (mapcar #'cdr (gs-fun-active-windows)))
+
+(defun gs-fun-select-window ()
+  "Select a window title from the list of active windows."
+  (completing-read "Select Window: " (gs-fun-active-window-titles)))
 
 (provide 'gs-fun)
 ;;; gs-fun.el ends here.
