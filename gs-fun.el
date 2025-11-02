@@ -138,10 +138,8 @@ and will call the functions given if chosen.")
 (defvar gs-fun-screen-capture-delay 0
   "The delay to wait before starting ffmpeg for a screen capture.")
 
-(defvar gs-fun-default-screenshot-func 'gs-fun-image-magick-scrot
+(defvar gs-fun-default-screenshot-fn 'gs-fun-image-magick-scrot
   "The default screen shot function for `gs-fun-lazy-scrot'.")
-
-(setq gs-fun-default-screenshot-func 'gs-fun-image-magick-scrot)
 
 (defvar gs-fun-default-image-extension ".png"
   "The defult image extension to use for screen shots.")
@@ -746,7 +744,7 @@ FUNC is the function to use for screen shots.The function should
 take a filename and type where type is one of the values in
 `gs-fun-screenshot-types'. The gs-fun functions that do that are
 `gs-fun-scrot-scrot'and gs-fun-magick-scrot. Either can be set as the default in
-`gs-fun-default-screenshot-func'.
+`gs-fun-default-screenshot-fn'.
 
 SCREENSHOT-TYPE is one of the values from `gs-fun-screenshot-types'.
 Note that gs-fun-magick-scrot does not support :current-window."
@@ -758,7 +756,7 @@ Note that gs-fun-magick-scrot does not support :current-window."
          (file-has-ext (file-name-extension fname))
          (filename (if file-has-ext fname (concat fname gs-fun-default-image-extension)))
          (file-path (file-name-concat gs-fun-screenshot-dir filename))
-         (func (or func gs-fun-default-screenshot-func))
+         (func (or func gs-fun-default-screenshot-fn))
          (type (or screenshot-type gs-fun-default-screenshot-type)))
 
     (funcall func file-path type)))

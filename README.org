@@ -9,7 +9,7 @@ functions and features move on to better homes.
 
 ** Introduction
 
-I just finished [[https://codeberg.org/ZeniesQis/select-grid.git][grid-select]] and I wanted to use it. I already used it in
+I had just finished, or so I thought,  [[https://codeberg.org/ZeniesQis/select-grid.git][grid-select]] and I wanted to use it. I already used it in
 my freshly minted [[https://codeberg.org/ZeniesQis/persp-topics.git][persp-topics]] project, so my mind was all about streamlining
 my perspectives and buffers.
 
@@ -29,48 +29,18 @@ This seems to be growing still. I keep finding new things to try or to add.
 I've also found inspiration in these experiments, I like the way this little
 project enables discovery.
 
-Most of the functions here have to do with managing buffers.
-
 To use gs-fun put it into your load-path and require it.
 
 #+begin_src emacs-lisp
 (require 'gs-fun)
 #+end_src
 
-** The buffer list backend
-
-This has been refactored and now suports multiple sources and filters.
-The variable =gs-fun-buffer-source= can be set to =:perspective=, =projectile=, and =:project=.
-Additionally there is =:all= which is the same as nil.
-
-there are three settings for filters.  =:files=, =:files-or-process= which if you have asked
-for one there is no reason for the other.  The third is =:no-popper= which also has
-a default setting.
-
-All the upper level functions take keyword arguments:
-
-- =:source=    Sets the source of the buffer list.
-- =:files=        If true filters for file buffers.
-- =:file-or-process=  If true filters for file and process buffers
-- =:no-popper=   If true removes any current popper buffers using the same source.
-
-Useful buffer-list functions are:
-
-Only the names are possibly filtered by popper buffers.  Filtering popper
-buffers requires comparing the buffer list against the popper buffer list.
-
-- =gs-fun-buffer-names= Get the list of optionally filtered buffer names.
-- =gs-fun-buffers=   Get the list of buffers from the source, optionally filtered.
-- =gs-fun-popper-buffers=   Get the list of Popper buffers.
-
-I have found these functions to be generally useful.
-
 ** Grid-select
 
-All the interfaces here are through =grid-select= I used perspectives and
-Popper to narrow the selections to more reasonably sized buffer lists.
-
-They are not ordered by recent use, but they still work well.
+The primary goal is to create grid-select functions to do various things.
+So there are those, but there are also a lot of infrastructure functions
+that are useful on their own.  The buffer-list functions are quite nice
+as are the screenshot and screen capture functions.
 
 ** Font Faces
 
@@ -79,6 +49,9 @@ Gs-fun uses the faces provided there now.
 
 There are only 2 sets being used. One for the buffer functions and one
 for the =gs-fun-kill-buffer= function.
+
+The screenshots and windows grids use the large grid-select default
+faces.
 
 The following settings are provided by default.
 
@@ -124,12 +97,41 @@ Auto-select can be turned on or off with =gs-fun-buffer-auto-select=.
 This does *not apply* to to the =kill-buffers= selector.
 
 #+begin_src emacs-lisp
-(setq gs-fun-buffer-auto-select tl)
+(setq gs-fun-buffer-auto-select t)
 #+end_src
 
-** +Four+, +Five+, +Six,+ +Five+, Four Functions, ...
+** +Four+, +Five+, +Six,+ +Five+, +Four+ More, Functions, ...
 
 These keep growing and shrinking.
+
+*** Window functions
+
+There is only one so far, its been a great tester and development driver.
+
+**** gs-fun-windows
+
+Early in the development of =grid-select= I woke up with this idea in my
+head. Of course I have C-x 0, C-x 1, C-x 2, and C-x 3 memorized, but a
+grid-select could be cool for that. This function does that. It has
+balance, split-right, split-below, delete, and delete-all-others. It's
+actually pretty nice. The code was super simple. Just a list of words
+and a cond statement.
+
+The cond is long gone, and the features are keeping pace with
+grid-select.
+
+This now has =auto-select= turned on and each selection has a unique
+capitol letter making it a one keystroke grid select.
+
+I have also added the four directions of =wind-move= with names
+with an =!=. Filtering with =!= turns it into a movement grid.
+
+This now also uses the grid-select option of =:continue=.  This causes
+grid-select to recurse as long as it has an action to do until cancelled.
+If a choice without an action is made, it stops and returns the choice.
+
+
+*** Buffer grid-select functions
 
 The buffer functions all keep the same history through grid-selects history
 and most recently used mechanism, which it stole from here.
@@ -144,12 +146,12 @@ buffers at once.
 The backend for these just got refactored. Down to 3 interactive buffer
 functions.
 
-*** gs-fun-goto-buffer
+**** gs-fun-goto-buffer
 
 A perspective buffer select-grid.  Ordered such that the * buffers are
 in the outer rings.
 
-*** gs-fun-goto-popper-buffer
+**** gs-fun-goto-popper-buffer
 
 A select-grid of just the buried Popper buffers. It uses
 the juicy bits of Popper's open-latest function.
@@ -157,31 +159,93 @@ the juicy bits of Popper's open-latest function.
 This will be for the current perspective if you have set
 the =popper-group-function= to =popper-group-by-perspective=.
 
-*** gs-fun-kill-buffers
+**** gs-fun-kill-buffers
 
 This is a recursive function that displays a grid with Warning and
 error faces.  It will continue to recurse until cancelled making it
 easy to kill multiple buffers.
 
-*** gs-fun-windows
+*** The buffer list backend
 
-I woke up the other morning with this idea in my head. Of course
-I have C-x 0, C-x 1, C-x 2, and C-x 3 memorized, but a select-grid
-could be cool for that.  This function does that.  It has balance,
-split-right, split-below, delete, and delete-all-others.  It's actually
-pretty nice.  The code was super simple. Just a list of words and
-a cond statement.
+This has been refactored and now suports multiple sources and filters.
+The variable =gs-fun-buffer-source= can be set to =:perspective=, =projectile=, and =:project=.
+Additionally there is =:all= which is the same as nil.
 
-This now has =auto-select= turned on and each selection has a unique
-capitol letter making it a one keystroke grid select.
+there are three settings for filters.  =:files=, =:files-or-process= which if you have asked
+for one there is no reason for the other.  The third is =:no-popper= which also has
+a default setting.
 
-I have also added the four directions of =wind-move= with names
-with an =!= which turns it into a movement grid.
+All the upper level functions take keyword arguments:
 
-This now also uses the grid-select option of =:continue=.  This causes
-grid-select to recurse as long as it has an action to do until cancelled.
-If a choice without an action is made, it stops andreturns the choice.
+- =:source=    Sets the source of the buffer list.
+- =:files=        If true filters for file buffers.
+- =:file-or-process=  If true filters for file and process buffers
+- =:no-popper=   If true removes any current popper buffers using the same source.
 
+Useful buffer-list functions are:
+
+Only the names are possibly filtered by popper buffers.  Filtering popper
+buffers requires comparing the buffer list against the popper buffer list.
+
+- =gs-fun-buffer-names= Get the list of optionally filtered buffer names.
+- =gs-fun-buffers=   Get the list of buffers from the source, optionally filtered.
+- =gs-fun-popper-buffers=   Get the list of Popper buffers.
+
+I have found these functions to be generally useful.
+
+
+*** Screenshots and Screen captures.
+
+Ironically I really needed some easy way to take screenshots and screen
+capture video to show =Grid-select=, =GS-fun=, and =Persp-topics= clearly. A
+picture just doesn't do it. I found [[https://code.tecosaur.net/tec/screenshot.el][Tecosaur's screenshot.el]] and there
+is a package for org =org-attach-screenshot=, I also found [[https://github.com/dakra/scrot.el][dakra's
+scrot.el]] But not much else.
+
+This code uses =ffmpeg=, =import= from image-magick, =scrot= and =wmctrl=
+to get a list of active windows.  All functions ensure the executables
+can be found.
+
+I made two ways to take screenshots. =Image magick= or =scrot=. There is
+=gs-fun-default-screenshot-fn= that can be set to the image magick
+function or the scrot function. That is the function that =lazy-scrot=
+will use.
+ 
+So here are some functions and a grid-select for them. All you really
+need is =gs-fun-scr-capt-tot=. You can change the delay before start, do a
+full screen video capture, and you can take a screenshot of a selected
+window or fullscreen.
+
+Most of the funtions are interactive, and if called from lisp also
+present prompts as needed.
+
+**** gs-fun-scr-capt-tot
+
+And friends.
+
+This has a number of interactive functions which were created
+on the path to getting a =grid-select= to do captures and screenshots.
+So here are most of them.
+
+- =gs-fun-scr-capt-tot=                 A grid select for screen video captures and shots.
+- =gs-fun-ffmpeg-capture=          Video capture with =ffmpeg=
+- =gs-fun-ffmpeg-stop=               Stop the video capture.
+- =gs-fun-image-magick-scrot=  Take screen-shots with =image-magick=.
+- =gs-fun-scrot-scrot=                  Take screen-shots with =scrot=.
+- =gs-fun-ffmpeg-trim-end=        Trim the end of a video file by X seconds.
+
+Some functions for convenience
+
+- =gs-fun-lazy-scrot=       Just an easy, take all the defaults, dont ask much.
+- =gs-fun-lazy-fs=            Fullscreen
+- =gs-fun-lazy-select=     Select a window.
+- =gs-fun-dired-capts=    Dired on the default captures directory.
+- =gs-fun-dired-scrots=   Dired on the default scrots directory.
+- =gs-fun-set-capture-delay=
+- =gs-fun-set-screenshot-delay=
+  
+- =gs-fun-select-window-title=  Just for selecting a title to give to image-magick.
+  
 ** Summary
 
  This has been a great experimental platform to test and drive
