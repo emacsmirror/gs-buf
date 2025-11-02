@@ -488,6 +488,7 @@ executables: ffmpeg, image-magick/import, scrot, and wmctrl.")))
 (defun gs-fun-scr-capt-ot ()
   "A grid select for screen capture and screenshots.
 Uses ffmpeg, image-magick/import or scrot."
+  (interactive)
 
   (let ((action-list
          (list '("Stop!" . gs-fun-ffmpeg-capture-stop)
@@ -507,28 +508,34 @@ Uses ffmpeg, image-magick/import or scrot."
 
 (defun gs-fun-dired-scrots ()
   "Dired on the default screenshot directory."
+  (interactive)
   (dired gs-fun-screenshot-dir))
 
 (defun gs-fun-dired-capts ()
   "Dired on the default screenshot directory."
+  (interactive)
   (dired gs-fun-ffmpeg-capture-dir))
 
 (defun gs-fun-lazy-fs ()
   "An even lazier fullscreen shot."
+  (interactive)
   (gs-fun-lazy-scrot :screenshot-type :fullscreen))
 
 (defun gs-fun-lazy-select-window ()
   "An even lazier `selected-window' shot."
+  (interactive)
   (gs-fun-lazy-scrot :screenshot-type :select-window))
 
 (defun gs-fun-set-capture-delay ()
   "A simple prompt to set the ffmpeg capture delay."
+  (interactive)
   (setq gs-fun-screen-capture-delay
         (read-number "ffmpeg capture delay: "
                      gs-fun-screen-capture-delay)))
 
 (defun gs-fun-set-screenshot-delay ()
   "A simple prompt to set the screenshot delay."
+  (interactive)
   (setq gs-fun-screenshot-delay
         (read-number "Screenshot delay: "
                      gs-fun-screenshot-delay)))
