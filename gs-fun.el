@@ -126,8 +126,12 @@ and will call the functions given if chosen.")
 (defvar gs-fun-screenshot-buffer "*gs-fun-screenshot*"
   "The buffer name to run the screenshot command.")
 
+(defvar gs-fun-video-screen-size "1920x1080"
+  "The size of your video screen for ffmpeg.")
+
 (defvar gs-fun-ffmpeg-capture-process nil
-  "The process of the ffmpeg capture.")
+  "The process of the ffmpeg capture. This is so we can send it
+a 'Stop and delete it.")
 
 (defvar gs-fun-screenshot-dir "~/Pictures"
   "The default directory for screenshots.")
@@ -143,6 +147,9 @@ and will call the functions given if chosen.")
 
 (defvar gs-fun-default-image-extension ".png"
   "The defult image extension to use for screen shots.")
+
+(defvar gs-fun-default-video-extension ".mp4"
+  "The defult file extension to use for screen capture.")
 
 (defvar gs-fun-default-screenshot-type :fullscreen
   "The default screenshot type.")
@@ -465,10 +472,10 @@ the buffer here."
                    (cons 'display-buffer-no-window
                          '((allow-no-window . t)))))
 
-(add-to-list 'display-buffer-alist
-             (cons (rx-to-string  gs-fun-ffmpeg-capture-buffer)
-                   (cons 'display-buffer-no-window
-                         '((allow-no-window . t)))))
+;; (add-to-list 'display-buffer-alist
+;;              (cons (rx-to-string  gs-fun-ffmpeg-capture-buffer)
+;;                    (cons 'display-buffer-no-window
+;;                          '((allow-no-window . t)))))
 
 (defun gs-fun-check-scrot-ffmpeg-execs ()
   "Check to ensure that executables are available.
@@ -542,24 +549,27 @@ Uses ffmpeg, image-magick/import or scrot."
 ;; FFmpeg to capture video.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-(defun gs-fun-ffmpeg-capture (filename &optional delay)
+
+(defun gs-fun-ffmpeg-capture (&optional filename delay)
   "Capture fullscreen video using ffmpeg.
 
 FILENAME is the file to save to.
 DELAY is how many seconds to wait before starting the capture.
 
 Example: ffmpeg -f x11grab -r 30 -s cif -i :0.0 capture.mp4
-Type Q to quit."
-  
+  ffmpeg -video_size 1024x768 -framerate 25 -f x11grab -i :0.0+100,200 output.mp4
+
+Be sure to set your screen size in gs-fun-video-screen-size."
   (interactive
    (list
     (read-file-name "File for screen capture: " gs-fun-ffmpeg-capture-dir)
     (read-number "Delay start in seconds: " gs-fun-screen-capture-delay)))
   
-  (let* ((delay (or delay gs-fun-screen-capture-delay))
-         (command-fmt "ffmpeg -f x11grab -r 30 -s cif -i :0.0 %s")
-         (file? (gs-fun-check-destination-file filename))
-         (command (format command-fmt filename))
+  (let* ((command-fmt "ffmpeg -video_size %s -framerate 25 -f x11grab -i :0.0+0,0 %s")
+         (file-path (gs-fun-get-simple-filename filename gs-fun-default-video-extension))
+         (file? (gs-fun-check-destination-file file-path))
+         (command (format command-fmt gs-fun-video-screen-size file-path))
+         (delay (or delay gs-fun-screen-capture-delay))
          (command (if (> 0 delay)
                       (format "sleep %s; %s" delay command)
                     command)))
@@ -573,6 +583,15 @@ Type Q to quit."
                                                gs-fun-ffmpeg-capture-buffer
                                                command))))
       (message "GS-fun: The executable: ffmpeg is needed for this function."))))
+
+(defun gs-fun-get-simple-filename (filename extension)
+  "Insure there is a filename with a good extension and path."
+  (let* ((fname (or filename (read-no-blanks-input "Image/video simple file name: ")))
+         (file-has-ext (file-name-extension fname))
+         (file-has-dir (file-name-directory fname))
+         (fname (if file-has-ext fname (concat fname extension))))
+    (if file-has-dir fname (file-name-concat gs-fun-screenshot-dir fname))))
+
 
 (defun gs-fun-check-destination-file (filename)
   "Check to see if the FILENAME exists and ask to delete it.
@@ -752,10 +771,8 @@ Note that gs-fun-magick-scrot does not support :current-window."
    (list
     (read-no-blanks-input "Image file name" "foo")))
   
-  (let* ((fname (or file (read-no-blanks-input "Image file name: " "foo")))
-         (file-has-ext (file-name-extension fname))
-         (filename (if file-has-ext fname (concat fname gs-fun-default-image-extension)))
-         (file-path (file-name-concat gs-fun-screenshot-dir filename))
+  (let* (
+         (file-path (gs-fun-get-simple-filename file gs-fun-default-image-extension))
          (func (or func gs-fun-default-screenshot-fn))
          (type (or screenshot-type gs-fun-default-screenshot-type)))
 
