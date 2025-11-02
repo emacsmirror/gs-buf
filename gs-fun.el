@@ -518,7 +518,7 @@ Uses ffmpeg, image-magick/import or scrot."
   (gs-fun-lazy-scrot :screenshot-type :fullscreen))
 
 (defun gs-fun-lazy-select-window ()
-  "An even lazier selected-window shot."
+  "An even lazier `selected-window' shot."
   (gs-fun-lazy-scrot :screenshot-type :select-window))
 
 (defun gs-fun-set-capture-delay ()
@@ -548,7 +548,7 @@ Type Q to quit."
   
   (interactive
    (list
-    (read-filename "File for screen capture: " gs-fun-ffmpeg-capture-dir)
+    (read-file-name "File for screen capture: " gs-fun-ffmpeg-capture-dir)
     (read-number "Delay start in seconds: " gs-fun-screen-capture-delay)))
   
   (let* ((delay (or delay gs-fun-screen-capture-delay))
@@ -573,7 +573,7 @@ Type Q to quit."
   "Check to see if the FILENAME exists and ask to delete it.
 Returns if the file still exists. t or nil."
   (when (f-file? filename)
-    (if (yes-or-no-p (format "%s file exists, delete it? "))
+    (if (yes-or-no-p (format "%s file exists, delete it? " filename))
         (delete-file filename)
       (message "Move the file or choose another and try again.")))
   (f-file? filename))
@@ -592,17 +592,18 @@ Returns if the file still exists. t or nil."
 (defun gs-fun-ffmpeg-trim-end (input-file output-file seconds)
   "Trim the end of the INPUT-FILE by SECONDS into the OUTPUT-FILE."
   (interactive
-   (read-file-name "Input video: ")
-   (read-file-name "Output video: ")
-   (read-number "Number of seconds to trim: " 10))
+   (list
+    (read-file-name "Input video: ")
+    (read-file-name "Output video: ")
+    (read-number "Number of seconds to trim: " 10)))
   
   (if (executable-find "ffmpeg")
       (let* ((input-file (or input-file
                              (read-file-name "Input video: ")))
-             (output-file (or :output-file
-                            (read-file-name "Output video: ")))
-             (seconds (or :output-file
-                        (read-number "Number of seconds to trim: " 10)))
+             (output-file (or output-file
+                              (read-file-name "Output video: ")))
+             (seconds (or seconds
+                          (read-number "Number of seconds to trim: " 10)))
              (command (format "ffmpeg -sseof -%s -i %s -c copy %s"
                               seconds input-file output-file) ))
         (message "GS-fun: Trimming the end of a video: %s" command)
@@ -639,7 +640,7 @@ $ import -window \"Calculator\" image.png."
 
   (interactive
    (list
-    (read-filename "File for screen shot: " gs-fun-screenshot-capture-dir)
+    (read-file-name "File for screen shot: " gs-fun-screenshot-dir)
     (completing-read "full-screen or window: " gs-fun-screenshot-types)
     (read-number "Delay shot in seconds: " gs-fun-screenshot-delay)))
 
@@ -695,14 +696,16 @@ scrot image.jpg -- save to file."
   
   (interactive
    (list
-    (read-filename "File for screen shot:" gs-fun-screenshot-capture-dir)
+    (read-filename "File for screen shot:" gs-fun-screenshot-dir)
     (completing-read "full-screen or window" gs-fun-screenshot-types)
     (read-number "Delay for screenshot" gs-fun-screenshot-delay)))
   
   (if (executable-find "scrot")
-      (let* (command (gs-fun-format-scrot-cmd screenshot-type filename delay))
+      (let* ((command (gs-fun-format-scrot-cmd screenshot-type filename delay)))
+        
         (message "GS-fun: Taking scrot screenshot: %s" command)
         (async-shell-command command gs-fun-screenshot-buffer))
+    
     (message "GS-fun: The executable: scrot is needed for this function.")))
 
 (defun gs-fun-format-scrot-cmd (screenshot-type filename delay)
@@ -729,17 +732,17 @@ Using the SCREENSHOT-TYPE, FILENAME, and DELAY."
   "Take a screenshot without too many questions.
 
 FILE can have an extension or not. If not it will take the one in
-`gs-fun-default-image-extension'. The name will be prompted for if not given,
-interactively or programatically.
+`gs-fun-default-image-extension'. The name will be prompted for if not
+given,interactively or programatically.
 
-FUNC is the function to use for screen shots.The function should take a
-filename and type where type is one of the values in
-`gs-fun-screenshot-types'. The gs-fun functions that do that are `gs-fun-scrot-scrot'
-and gs-fun-magick-scrot. Either can be set as the default in
+FUNC is the function to use for screen shots.The function should
+take a filename and type where type is one of the values in
+`gs-fun-screenshot-types'. The gs-fun functions that do that are
+`gs-fun-scrot-scrot'and gs-fun-magick-scrot. Either can be set as the default in
 `gs-fun-default-screenshot-func'.
 
-SCREENSHOT-TYPE is one of the values from `gs-fun-screenshot-types'. Note that
-gs-fun-magick-scrot does not support :current-window."
+SCREENSHOT-TYPE is one of the values from `gs-fun-screenshot-types'.
+Note that gs-fun-magick-scrot does not support :current-window."
   (interactive
    (list
     (read-no-blanks-input "Image file name" "foo")))
@@ -777,7 +780,7 @@ Argument WINDOW-LINE The line identifying a window with it's ID and title."
   "Use wmctrl -lx to create a list of window id's with their titles."
   (if (executable-find "wmctrl")
       (progn
-        (with-current-buffer (get-create-buffer gs-fun-active-window-buffer))
+        (with-current-buffer (get-buffer-create gs-fun-active-window-buffer))
         (shell-command "wmctrl -lx" gs-fun-active-window-buffer)
 
         (with-current-buffer "wmctrl-windows"
@@ -790,7 +793,7 @@ Argument WINDOW-LINE The line identifying a window with it's ID and title."
   "Return a list of active window titles."
   (mapcar #'cdr (gs-fun-active-windows)))
 
-(defun gs-fun-select-window ()
+(defun gs-fun-select-window-title ()
   "Select a window title from the list of active windows."
   (completing-read "Select Window: " (gs-fun-active-window-titles)))
 
