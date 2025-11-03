@@ -58,10 +58,6 @@
 ;;  - gs-fun-window-actions - the same as the gs-fun-windows function but
 ;;     uses grid-select-actions instead of a cond.
 ;;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;; perspective and popper buffer selection functions.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
 ;;; Code:
 
 (require 'grid-select)
@@ -115,7 +111,7 @@ and will call the functions given if chosen.")
 (defvar gs-fun-danger-empty-face 'grid-select-empty-warning-face
   "The face to use on the empty cells for danger.")
 
-;;; Screenshots and screen capture settings.
+;; Screenshots and screen capture settings.
 
 (defvar gs-fun-ffmpeg-capture-dir "~/Pictures"
   "Default directory to put video captures.")
@@ -162,9 +158,10 @@ a 'Stop and delete it.")
 
 (defvar gs-fun-ffmpeg-buffer "*gs-fun-ffmpeg*"
   "The buffer to use when running ffmpeg.")
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+;;----------------------------------------------------------------
 ;; Miscellaneous interactive functions.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;----------------------------------------------------------------
 
 (defun gs-fun-windows ()
   "A `grid-select' to split, balance and delete windows.
@@ -172,11 +169,11 @@ Uses \='grid-select-actions\=' instead of `grid-select'.
 Actions are named for single letter selection. Auto-select
 is turned on."
   (interactive)
-  (let ((action-list '((Balance . balance-windows)
-                       (split-Right . split-window-right)
-                       (split-beLow . split-window-below)
-                       (delete-Others . delete-other-windows)
-                       (Delete . delete-window)
+  (let ((action-list '((|Balance| . balance-windows)
+                       (|split-Right| . split-window-right)
+                       (|split-beLow| . split-window-below)
+                       (|delete-Others| . delete-other-windows)
+                       (|Delete| . delete-window)
                        (Up! . windmove-up)
                        (Right! . windmove-right)
                        (Down! . windmove-down)
@@ -189,9 +186,9 @@ is turned on."
                  :current-face 'grid-select-current-faceL
                  :empty-face'grid-select-empty-faceL)))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;----------------------------------------------------------------
 ;; Buffer interactive functions.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;----------------------------------------------------------------
 
 ;;Thinking about buffer functions. Perspective has some like bringing a
 ;;buffer from another perspective, or merging perspectives, and there is
@@ -203,11 +200,10 @@ is turned on."
 
 (cl-defun gs-fun-goto-buffer (&key source files file-or-process no-popper)
   "Use `grid-select' to goto a buffer.
-Give a list of buffer names from SOURCE.
-SOURCE will default to `gs-fun-buffer-source'. Filter the list accordingly.
-FILES indicates file buffers only, FILE-OR-PROCESS true will return
-only buffers with files or processes. NO-POPPER will remove any
-popper buffers from the list."
+Give a list of buffer names from SOURCE. SOURCE will default to
+`gs-fun-buffer-source'. Filter the list accordingly. FILES indicates file
+buffers only, FILE-OR-PROCESS true will return only buffers with files
+or processes. NO-POPPER will remove any popper buffers from the list."
   (interactive)
   (message "Switch to buffer.")
   (grid-select :items (gs-fun-buffer-names
@@ -227,8 +223,8 @@ popper buffers from the list."
 
 (defun gs-fun-goto-popper-buffer (&optional source)
   "Go to a popper buffer in list from SOURCE if there are any.
-Working with buffer names, not the buffers themselves. Provides a menu
-in the mini-buffer if the buffer chosen is not alive."
+Working with buffer names, not the buffers themselves. Provides
+a menu in the mini-buffer if the buffer chosen is not alive."
   (interactive)
   (message "Pop to Popper buffer.")
   (grid-select :items (gs-fun-popper-buffers source)
@@ -251,9 +247,10 @@ FILES indicates file buffers only, FILE-OR-PROCESS true will return
 only buffers with files or processes. NO-POPPER will remove any
 popper buffers from the list.
 
-Note: This might seem to be a good candidate for using `grid-select's continue
-parameter. But that parameter recurses and maintains the original list. It doesn't
-know the list has changed outside of it's little world. So we recurse here."
+Note: This might seem to be a good candidate for using `grid-select's
+continue parameter. But that parameter recurses and maintains the
+original list. It doesn't know the list has changed outside of it's
+little world. So we recurse here."
   (interactive)
   
   (message "Kill Buffers")
@@ -269,9 +266,9 @@ know the list has changed outside of it's little world. So we recurse here."
                      :empty-face gs-fun-danger-empty-face)
     (gs-fun-kill-buffers)))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;----------------------------------------------------------------
 ;; Getting buffer lists.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;----------------------------------------------------------------
 
 (cl-defun gs-fun-buffer-names (&key source files file-or-process no-popper)
   "Give a list of buffer names from SOURCE.
@@ -321,11 +318,12 @@ is `popper-group-by-perspective'."
   ;; until you visit them.
   
   (let* ((source (or source gs-fun-buffer-source))
-         (group-function (cond
-                          ((equal :perspective source) #'popper-group-by-perspective)
-                          ((equal :projectile source) #'popper-group-by-projectile)
-                          ((equal :project source) #'popper-group-by-project)
-                          (t nil)))
+         (group-function
+          (cond
+           ((equal :perspective source) #'popper-group-by-perspective)
+           ((equal :projectile source) #'popper-group-by-projectile)
+           ((equal :project source) #'popper-group-by-project)
+           (t nil)))
          (group (when group-function
                   (funcall group-function))))
     (mapcar #'cdr
@@ -346,12 +344,12 @@ is `popper-group-by-perspective'."
 (defun gs-fun-buffers-with-file-or-process (buffers)
   "Return only those BUFFERS backed by files or processes."
   (cl-remove-if-not (lambda (b) (or (buffer-file-name b)
-                               (get-buffer-process b)))
+                                    (get-buffer-process b)))
                     buffers))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;----------------------------------------------------------------
 ;; Buffer helper functions.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;----------------------------------------------------------------
 (defun gs-fun-find-file ()
   "Find a file with a prompt.
 Can be called programmatically, to get the
@@ -380,9 +378,9 @@ the buffer here."
   "Return a list of the BUFFERS names."
   (mapcar #'buffer-name buffers))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;-----------------------------------------------------------
 ;;Consult sources, maybe preview someday.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;-----------------------------------------------------------
 
 ;; Working on using consult sources to present lists.
 ;; The collection at this point has the entire collection
@@ -448,14 +446,13 @@ the buffer here."
 
 ;; )
 
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;----------------------------------------------------------------
 ;; Other interactive functions.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;----------------------------------------------------------------
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;----------------------------------------------------------------
 ;; Screenshots, screen capture. etc.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;----------------------------------------------------------------
 
 ;; These functions require external command line utilities be installed
 ;; on your system.
@@ -488,7 +485,6 @@ These functions need ffmpeg, image-magick, scrot and wmctrl."
       (message
        "GS-fun: Screenshots and screen capture need the following
 executables: ffmpeg, image-magick/import, scrot, and wmctrl.")))
-
 
 (defun gs-fun-scr-capt-ot ()
   "A grid select for screen capture and screenshots.
@@ -546,10 +542,9 @@ Uses ffmpeg, image-magick/import or scrot."
         (read-number "Screenshot delay: "
                      gs-fun-screenshot-delay)))
 
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;-----------------------------------------------------------
 ;; FFmpeg to capture video.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;-----------------------------------------------------------
 
 (defun gs-fun-ffmpeg-capture (&optional filename delay)
   "Capture fullscreen video using ffmpeg.
@@ -597,7 +592,9 @@ Be sure to set your screen size in `gs-fun-video-screen-size'."
 
 (defun gs-fun-get-simple-filename (filename extension)
   "Insure there is a FILENAME with a good EXTENSION and path."
-  (let* ((fname (or filename (read-no-blanks-input "Image/video simple file name: ")))
+  (let* ((fname (or filename
+                    (read-no-blanks-input
+                     "Image/video simple file name: ")))
          (file-has-ext (file-name-extension fname))
          (file-has-dir (file-name-directory fname))
          (fname (if file-has-ext fname (concat fname extension))))
@@ -644,16 +641,18 @@ When `start-process' starts working."
              (output-file (or output-file
                               (read-file-name "Output video: ")))
              (seconds (or seconds
-                          (read-number "Number of seconds to trim: " 10)))
+                          (read-number "Number of seconds to trim: "
+                                       10)))
              (command (format "ffmpeg -sseof -%s -i %s -c copy %s"
                               seconds input-file output-file) ))
         (message "GS-fun: Trimming the end of a video: %s" command)
         (async-shell-command command))
-    (message "GS-fun: The executable: ffmpeg is needed for this function.")))
+    (message
+     "GS-fun: The executable: ffmpeg is needed for this function.")))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 ;; Image-magick for screenshots
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 
 (defun gs-fun-image-magick-scrot (filename &optional screenshot-type delay)
   "Take a screenshot with image-magick.
@@ -717,9 +716,9 @@ Using the SCREENSHOT-TYPE, FILENAME, and DELAY."
     
     (format command-fmt first-arg filename)))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 ;; Scrot for screenshots
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 
 (defun gs-fun-scrot-scrot (filename &optional screenshot-type delay)
   "Take a screenshot with scrot.
@@ -737,7 +736,7 @@ scrot image.jpg -- save to file."
   
   (interactive
    (list
-    (read-filename "File for screen shot:" gs-fun-screenshot-dir)
+    (read-file-name "File for screen shot:" gs-fun-screenshot-dir)
     (completing-read "full-screen or window" gs-fun-screenshot-types)
     (read-number "Delay for screenshot" gs-fun-screenshot-delay)))
   
@@ -795,14 +794,14 @@ Note that gs-fun-magick-scrot does not support :current-window."
 
     (funcall func file-path type)))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 ;; Active windows list.  Uses the shell command wmctrl.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;---------------------------------------------------------------------
 
 (defun gs-fun-window-cons (window-line)
   "Split a line from wmctrl and create a cons.
-The cons will have the window ID and title.
-Argument WINDOW-LINE The line identifying a window with it's ID and title."
+The cons will have the window ID and title. Argument WINDOW-LINE The
+line identifying a window with it's ID and title."
   (let* ((split-line (split-string window-line " "))
          (id (car split-line))
          (title (string-join
