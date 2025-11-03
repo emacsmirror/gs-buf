@@ -603,7 +603,6 @@ Be sure to set your screen size in `gs-fun-video-screen-size'."
          (fname (if file-has-ext fname (concat fname extension))))
     (if file-has-dir fname (file-name-concat gs-fun-screenshot-dir fname))))
 
-
 (defun gs-fun-check-destination-file (filename)
   "Check to see if the FILENAME exists and ask to delete it.
 Returns if the file still exists. t or nil."
@@ -631,26 +630,26 @@ When `start-process' starts working."
     (delete-process gs-fun-ffmpeg-capture-process)
     (setq gs-fun-ffmpeg-capture-process nil)))
 
-  (defun gs-fun-ffmpeg-trim-end (input-file output-file seconds)
-    "Trim the end of the INPUT-FILE by SECONDS into the OUTPUT-FILE."
-    (interactive
-     (list
-      (read-file-name "Input video: ")
-      (read-file-name "Output video: ")
-      (read-number "Number of seconds to trim: " 10)))
-    
-    (if (executable-find "ffmpeg")
-        (let* ((input-file (or input-file
-                               (read-file-name "Input video: ")))
-               (output-file (or output-file
-                                (read-file-name "Output video: ")))
-               (seconds (or seconds
-                            (read-number "Number of seconds to trim: " 10)))
-               (command (format "ffmpeg -sseof -%s -i %s -c copy %s"
-                                seconds input-file output-file) ))
-          (message "GS-fun: Trimming the end of a video: %s" command)
-          (async-shell-command command))
-      (message "GS-fun: The executable: ffmpeg is needed for this function.")))
+(defun gs-fun-ffmpeg-trim-end (input-file output-file seconds)
+  "Trim the end of the INPUT-FILE by SECONDS into the OUTPUT-FILE."
+  (interactive
+   (list
+    (read-file-name "Input video: ")
+    (read-file-name "Output video: ")
+    (read-number "Number of seconds to trim: " 10)))
+  
+  (if (executable-find "ffmpeg")
+      (let* ((input-file (or input-file
+                             (read-file-name "Input video: ")))
+             (output-file (or output-file
+                              (read-file-name "Output video: ")))
+             (seconds (or seconds
+                          (read-number "Number of seconds to trim: " 10)))
+             (command (format "ffmpeg -sseof -%s -i %s -c copy %s"
+                              seconds input-file output-file) ))
+        (message "GS-fun: Trimming the end of a video: %s" command)
+        (async-shell-command command))
+    (message "GS-fun: The executable: ffmpeg is needed for this function.")))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Image-magick for screenshots
