@@ -130,9 +130,9 @@ and will call the functions given if chosen.")
   "The size of your video screen for ffmpeg.")
 
 (defvar gs-fun-ffmpeg-capture-process nil
-  "The process of the ffmpeg capture. This is so we can send it
+  "The process of the ffmpeg capture.
+This is so we can send it
 a 'Stop and delete it.")
-
 (defvar gs-fun-screenshot-dir "~/Pictures"
   "The default directory for screenshots.")
 
@@ -472,10 +472,10 @@ the buffer here."
                    (cons 'display-buffer-no-window
                          '((allow-no-window . t)))))
 
-;; (add-to-list 'display-buffer-alist
-;;              (cons (rx-to-string  gs-fun-ffmpeg-capture-buffer)
-;;                    (cons 'display-buffer-no-window
-;;                          '((allow-no-window . t)))))
+(add-to-list 'display-buffer-alist
+             (cons (rx-to-string  gs-fun-ffmpeg-capture-buffer)
+                   (cons 'display-buffer-no-window
+                         '((allow-no-window . t)))))
 
 (defun gs-fun-check-scrot-ffmpeg-execs ()
   "Check to ensure that executables are available.
@@ -496,15 +496,16 @@ Uses ffmpeg, image-magick/import or scrot."
   (interactive)
 
   (let ((action-list
-         (list '("Stop!" . gs-fun-ffmpeg-capture-stop)
-               '("Scrot FS!" . gs-fun-lazy-fs)
-               '("Capture!" . gs-fun-ffmpeg-capture)
-               '("Scrot Select!" . gs-fun-lazy-select-window)
-               (cons (format "shot Delay %s" gs-fun-screenshot-delay) #'gs-fun-set-screenshot-delay)
-               (cons (format "capt Delay %s" gs-fun-screen-capture-delay) #'gs-fun-set-capture-delay)
-               '("Dired shots" . gs-fun-dired-scrots)
-               '("Dired capts" . gs-fun-dired-capts)
-               '("Trim End" . gs-fun-ffmpeg-trim-end))))
+         (list ;;'("Stop!" . gs-fun-ffmpeg-capture-stop)
+          '("Kill!" . gs-fun-ffmpeg-capture-kill)
+          '("Scrot FS!" . gs-fun-lazy-fs)
+          '("Capture!" . gs-fun-ffmpeg-capture)
+          '("Scrot Select!" . gs-fun-lazy-select-window)
+          (cons (format "shot Delay %s" gs-fun-screenshot-delay) #'gs-fun-set-screenshot-delay)
+          (cons (format "capt Delay %s" gs-fun-screen-capture-delay) #'gs-fun-set-capture-delay)
+          '("Dired shots" . gs-fun-dired-scrots)
+          '("Dired capts" . gs-fun-dired-capts)
+          '("Trim End" . gs-fun-ffmpeg-trim-end))))
     
     (grid-select :action-list action-list
                  :grid-face 'grid-select-grid-faceL
@@ -545,10 +546,10 @@ Uses ffmpeg, image-magick/import or scrot."
         (read-number "Screenshot delay: "
                      gs-fun-screenshot-delay)))
 
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; FFmpeg to capture video.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
 
 (defun gs-fun-ffmpeg-capture (&optional filename delay)
   "Capture fullscreen video using ffmpeg.
@@ -556,10 +557,20 @@ Uses ffmpeg, image-magick/import or scrot."
 FILENAME is the file to save to.
 DELAY is how many seconds to wait before starting the capture.
 
-Example: ffmpeg -f x11grab -r 30 -s cif -i :0.0 capture.mp4
-  ffmpeg -video_size 1024x768 -framerate 25 -f x11grab -i :0.0+100,200 output.mp4
+This one works from a terminal but not as a process from Emacs.
 
-Be sure to set your screen size in gs-fun-video-screen-size."
+ffmpeg -video_size 1920x1080 -framerate 25 -f x11grab -i :0.0+0,0 output.mp4
+
+This is very weird. ffmpeg does not work if `start-process' or
+`start-process-shell-command' start it. I've tried both. The resulting
+video is not viewable.
+
+This same ffmeg command works fine from the command line in a terminal.
+
+Ican also call a shell command to start the process. that worked once and
+never again. It is driving my cpu really really hard.
+
+Be sure to set your screen size in `gs-fun-video-screen-size'."
   (interactive
    (list
     (read-file-name "File for screen capture: " gs-fun-ffmpeg-capture-dir)
@@ -585,7 +596,7 @@ Be sure to set your screen size in gs-fun-video-screen-size."
       (message "GS-fun: The executable: ffmpeg is needed for this function."))))
 
 (defun gs-fun-get-simple-filename (filename extension)
-  "Insure there is a filename with a good extension and path."
+  "Insure there is a FILENAME with a good EXTENSION and path."
   (let* ((fname (or filename (read-no-blanks-input "Image/video simple file name: ")))
          (file-has-ext (file-name-extension fname))
          (file-has-dir (file-name-directory fname))
@@ -602,8 +613,15 @@ Returns if the file still exists. t or nil."
       (message "Move the file or choose another and try again.")))
   (f-file? filename))
 
+(defun gs-fun-ffmpeg-capture-kill ()
+  "The brute force method, Tell ffmpeg to quit.
+This until `start-process' works."
+  (interactive)
+  (shell-command "killall ffmpeg"))
+
 (defun gs-fun-ffmpeg-capture-stop ()
-  "Tell ffmpeg to quit."
+  "Tell ffmpeg to quit.
+When `start-process' starts working."
   (interactive)
   (when gs-fun-ffmpeg-capture-process
     (message "GS-fun: Stopping ffmpeg screen capture: %s"
@@ -613,26 +631,26 @@ Returns if the file still exists. t or nil."
     (delete-process gs-fun-ffmpeg-capture-process)
     (setq gs-fun-ffmpeg-capture-process nil)))
 
-(defun gs-fun-ffmpeg-trim-end (input-file output-file seconds)
-  "Trim the end of the INPUT-FILE by SECONDS into the OUTPUT-FILE."
-  (interactive
-   (list
-    (read-file-name "Input video: ")
-    (read-file-name "Output video: ")
-    (read-number "Number of seconds to trim: " 10)))
-  
-  (if (executable-find "ffmpeg")
-      (let* ((input-file (or input-file
-                             (read-file-name "Input video: ")))
-             (output-file (or output-file
-                              (read-file-name "Output video: ")))
-             (seconds (or seconds
-                          (read-number "Number of seconds to trim: " 10)))
-             (command (format "ffmpeg -sseof -%s -i %s -c copy %s"
-                              seconds input-file output-file) ))
-        (message "GS-fun: Trimming the end of a video: %s" command)
-        (async-shell-command command))
-    (message "GS-fun: The executable: ffmpeg is needed for this function.")))
+  (defun gs-fun-ffmpeg-trim-end (input-file output-file seconds)
+    "Trim the end of the INPUT-FILE by SECONDS into the OUTPUT-FILE."
+    (interactive
+     (list
+      (read-file-name "Input video: ")
+      (read-file-name "Output video: ")
+      (read-number "Number of seconds to trim: " 10)))
+    
+    (if (executable-find "ffmpeg")
+        (let* ((input-file (or input-file
+                               (read-file-name "Input video: ")))
+               (output-file (or output-file
+                                (read-file-name "Output video: ")))
+               (seconds (or seconds
+                            (read-number "Number of seconds to trim: " 10)))
+               (command (format "ffmpeg -sseof -%s -i %s -c copy %s"
+                                seconds input-file output-file) ))
+          (message "GS-fun: Trimming the end of a video: %s" command)
+          (async-shell-command command))
+      (message "GS-fun: The executable: ffmpeg is needed for this function.")))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Image-magick for screenshots
