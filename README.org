@@ -204,6 +204,13 @@ looks fine. But the video it creates is just pixel junk.
 
 There is a =kill= button for an ffmpeg capture if you start it in a terminal.
 
+I use the following script to start a capture.
+
+#+begin_src shell
+sleep 10; ffmpeg -video_size 1920x1080 -framerate 25 -f x11grab -i :0.0+0,0 ~/Documents/Pictures/$1 
+#+end_src
+
+
 *** Screen shots and stop capture.
 
 Screenshots work great.
