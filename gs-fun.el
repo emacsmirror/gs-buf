@@ -113,7 +113,7 @@ and will call the functions given if chosen.")
 
 ;; Screenshots and screen capture settings.
 
-(defvar gs-fun-ffmpeg-capture-dir "~/Pictures"
+(defvar gs-fun-ffmpeg-capture-dir "~/Documents/Pictures"
   "Default directory to put video captures.")
 
 (defvar gs-fun-ffmpeg-capture-buffer "*gs-fun-ffmpeg-capture*"
@@ -129,7 +129,7 @@ and will call the functions given if chosen.")
   "The process of the ffmpeg capture.
 This is so we can send it
 a 'Stop and delete it.")
-(defvar gs-fun-screenshot-dir "~/Pictures"
+(defvar gs-fun-screenshot-dir "~/Documents/Pictures"
   "The default directory for screenshots.")
 
 (defvar gs-fun-screenshot-delay 10
