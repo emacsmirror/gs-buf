@@ -196,6 +196,18 @@ I have found these functions to be generally useful.
 
 *** Screenshots and Screen captures.
 
+**** Screen capture is not currently working for me.
+
+I don't know what the problem is. The exact same command in a terminal
+works perfectly. =start-process= is somehow different. The output buffer
+looks fine. But the video it creates is just pixel junk.
+
+There is a =kill= button for an ffmpeg capture if you start it in a terminal.
+
+*** Screen shots and stop capture.
+
+Screenshots work great.
+
 Ironically I really needed some easy way to take screenshots and screen
 capture video to show =Grid-select=, =GS-fun=, and =Persp-topics= clearly. A
 picture just doesn't do it. I found [[https://code.tecosaur.net/tec/screenshot.el][Tecosaur's screenshot.el]] and there
@@ -249,7 +261,7 @@ Some functions for convenience
 ** Summary
 
  This has been a great experimental platform to test and drive
- development of =grid-select=. It's been rewritten it a few times and it
+ development of =grid-select=. It's been rewritten a few times and it
  keeps getting simpler and better. Now I'm on the lookout for more
  places to use grid-select with buffers and perspectives.
 
