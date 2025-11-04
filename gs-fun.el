@@ -165,9 +165,8 @@ a 'Stop and delete it.")
 
 (defun gs-fun-windows ()
   "A `grid-select' to split, balance and delete windows.
-Uses \='grid-select-actions\=' instead of `grid-select'.
-Actions are named for single letter selection. Auto-select
-is turned on."
+Actions are named for single letter selection. The options,
+:auto-select and :continue are turned on."
   (interactive)
   (let ((action-list '((|Balance| . balance-windows)
                        (|split-Right| . split-window-right)
