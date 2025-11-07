@@ -130,6 +130,52 @@ This now also uses the grid-select option of =:continue=.  This causes
 grid-select to recurse as long as it has an action to do until cancelled.
 If a choice without an action is made, it stops and returns the choice.
 
+*** Rrepo integration.
+
+There are a couple of Rrepo related functions now. These are both very
+convenient.
+
+**** gs-fun-rrepo-persp-this
+
+If you have [[https://codeberg.org/ZeniesQis/rrepo.git][Rrepo]], there is a function here that can be mapped to your
+Rrepo-mode-map. =gs-fun-rrepo-persp-this= will search topics by
+their directory to find a match for it's current repo. If it finds one,
+
+rrepo will use that Topic. If it doesn't find a matching topic it uses
+the Quick topic path using the repo's install-id and path so all you
+need to do is choose a spawn template.
+
+Heres a =general-define-key= to add it to your rrepo keymap.
+
+#+begin_src emacs-lisp
+  (general-define-key
+    :keymaps 'rrepo-installed-mode-map
+            "p"  'gs-fun-rrepo-persp-this)
+#+end_src
+
+**** gs-fun-repo-select-and-go
+
+There is already a way to create a perspective from within the
+=Rrepo-installed-mode=. Now there is a way to select them by name from the
+Topics menu.
+
+This function provides a grid select for any repos that do not have a
+perspective already or a topic defined for them. This makes it super
+easy to create a new perpective from a repo that doesn't need a topic or
+doesn't have one yet.
+
+The =gs-fun-repo-select-and-go= function is a good candidate for the
+=persp-topics-action-list= It provides a list of known installed
+repositories managed by Rrepo that do not have topics defined for them.
+When selected they take the quick-topic path and create a new
+perspective on that repo. To add it to the action list do this.
+
+#+begin_src emacs-lisp
+(setq persp-topics-action-list
+      (append persp-topics-action-list
+              '(Repos! . gs-fun-repo-select-and-go)))
+#+END_SRC
+
 
 *** Buffer grid-select functions
 

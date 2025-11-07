@@ -46,6 +46,24 @@
 ;; Up!, Right!, Down! Left!.  Typing ! completely changes the
 ;; the grid to one for moving.
 ;;
+;; If you have Rrepo installed then there is an additional function for
+;; rrepo that allows rrepo to use Topics. It will try to look up a
+;; topic with the path to the repo's install path. If it finds it,
+;; rrepo will use that Topic. If it doesn't find a matching topic it
+;; uses the Quick Topic, Filling in the name and path with the repo's
+;; install-id and path. It is only necessary to choose a spawn-template.
+;;
+;; gs-fun-repo-select-and-go is a good candidate for the select topics action
+;; list. It provides a list of known installed repositories managed by
+;; Rrepo that do not have topics defined for them. When selected they
+;; take the quick-topic path and create a new perspective on that repo.
+;;
+;; To add it to the action list do this.
+;;
+;; (setq persp-topics-action-list
+;;       (append persp-topics-action-list
+;;         '(Repos! . gs-fun-repo-select-and-go)))
+;;
 ;; Everything here uses grid-select.  There are also a few nice
 ;; faces that work well with Grid-Select
 ;;
@@ -58,6 +76,8 @@
 ;;  - gs-fun-windows
 ;;  - gs-fun-window-actions - the same as the gs-fun-windows function but
 ;;     uses grid-select-actions instead of a cond.
+;;  - gs-fun-repo-select-and-go  - Select from installed Rrepos that don't have topics.
+;;  - :rrepo-persp-this    - for the Rrepo-installed-mode keymap
 ;;
 ;;; Code:
 
@@ -377,6 +397,77 @@ the buffer here."
 (defun gs-fun-get-buffer-names (buffers)
   "Return a list of the BUFFERS names."
   (mapcar #'buffer-name buffers))
+
+;;-----------------------------------------------------------
+;; Persp-topics and Rrepo together.
+;;-----------------------------------------------------------
+
+(require 'rrepo)
+(require 'persp-topics)
+
+;; if rrepo is installed create this nice function.
+;; Assign it to p in Rrepos mode-maps.
+
+(defun gs-fun-rrepo-persp-this (&optional install-id)
+  "Open a perspective on the current rrepo installation record.
+Searches the known persp-topics using the installation path.
+If it finds a match it uses that topic. If there is no match
+it creates a quick topic using the install-id and path."
+  (interactive)
+  (let* ((install-id (rrepo-get-id install-id))
+         (install-path (rrepo-installation-path install-id))
+         (topic (persp-topics-find :dir install-path)))
+    (if topic
+        (persp-topics-goto topic)
+      (persp-topics-quick-topic  install-id install-path))))
+
+;; A grid select for topic-less repos.
+
+(defun gs-fun-installed-rrepos-sans-topics ()
+  "Returns a list of installed repo installs.
+Only gives repos that don't have topics defined for their locations."
+  
+  (thread-last rrepo-installations
+               (mapcar (lambda (repo)
+                         (if (persp-topics-find :dir (cadddr repo))
+                             nil repo)))
+               (delete nil)))
+
+(defun gs-fun-repo-quick-topic (repos name)
+  "Open a Quick topic for an installed repo.
+Given a list of Rrepo installed REPOS and a NAME create a
+perspective a Quick topic on that directory with that name."
+  (let ((repo
+         (thread-last repos
+                      (mapcar (lambda (repo) (when (equal (car repo) name) repo)))
+                      (delete nil)
+                      car)))
+    (persp-topics-quick-topic name (cadddr repo))))
+
+(defun gs-fun-repo-names (repos)
+  "Give a list of repo install names that don't have topics.
+Also omits any active perspectives of the same name.
+REPOS should be a list of rrepo installation records."
+  (persp-topics-inactive-or-all (mapcar #'car repos) nil))
+
+(defun gs-fun-repo-select-and-go ()
+  "Give a grid select of Rrepo installs that do not have topics.
+When chosen, create a new perspective using a Quick topic.
+Uses the name and directory of the install so only a template
+choice is needed."
+  (let* ((repos
+          (gs-fun-installed-rrepos-sans-topics))
+         (repo-names (gs-fun-repo-names repos))
+         (action-fn (apply-partially
+                     #'gs-fun-repo-quick-topic
+                     repos)))
+    
+    (grid-select :items repo-names :action action-fn
+                 :current-face persp-topics-ts-current-face
+                 :grid-face persp-topics-ts-grid-face
+                 :empty-face persp-topics-ts-empty-face)))
+
+
 
 ;;-----------------------------------------------------------
 ;;Consult sources, maybe preview someday.
