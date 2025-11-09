@@ -81,7 +81,7 @@ variable =gs-fun-buffer-actions=.   Popper buffer select uses the variable
 The popper buffer goto has Bury-all! and Open-all! actions.
 
 #+begin_src emacs-lisp
-(setq gs-fun-buffer-actions '((Popper! . gs-fun-goto-popper-buffers)
+(setq gs-fun-buffer-actions '((Popper! . gs-fun-toggle-popper-buffers)
                                                   (Find! .  gs-fun-find-file)
                                                   (Consult! . consult-buffer)
                                                   (Kill! . gs-fun-kill-buffers)))
@@ -102,7 +102,8 @@ This does *not apply* to to the =kill-buffers= selector.
 
 ** +Four+, +Five+, +Six,+ +Five+, +Four+ More, Functions, ...
 
-These keep growing and shrinking.
+These keep growing and shrinking. This is the spawing place for new functionalities
+and packages.  Much of which is growing around using grid-select.
 
 *** Window functions
 
@@ -197,7 +198,7 @@ functions.
 A perspective buffer select-grid.  Ordered such that the * buffers are
 in the outer rings.
 
-**** gs-fun-goto-popper-buffer
+**** gs-fun-toggle-popper-buffer
 
 A select-grid of just the buried Popper buffers. It uses
 the juicy bits of Popper's open-latest function.

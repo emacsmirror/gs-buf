@@ -71,7 +71,7 @@
 ;; the names as needed.
 ;;
 ;;  - gs-fun-goto-buffer
-;;  - gs-fun-goto-popper-buffers
+;;  - gs-fun-toggle-popper-buffers
 ;;  - gs-fun-goto-to-buffer-no-popper-bufs
 ;;  - gs-fun-windows
 ;;  - gs-fun-window-actions - the same as the gs-fun-windows function but
@@ -103,7 +103,10 @@ list.")
   "Choose to use auto-select or not, in buffer selection.
 Does not apply to the Kill the selector.")
 
-(defvar gs-fun-buffer-actions '((Popper! . gs-fun-goto-popper-buffer)
+(defvar gs-fun-default-buffer-action 'switch-to-buffer
+  "The default action for the `gs-fun-buffer-select' function.")
+
+(defvar gs-fun-buffer-actions '((Popper! . gs-fun-toggle-popper-buffer)
                           (Find! . gs-fun-find-file)
                           (Consult! . consult-buffer)
                           (Kill! . gs-fun-kill-buffers))
@@ -111,7 +114,7 @@ Does not apply to the Kill the selector.")
 
 (defvar gs-fun-popper-actions '((Bury-all! . popper--bury-all)
                           (Open-all! . popper--open-all))
-  "The action list to append to the `gs-fun--goto-popper-buffers' `grid-select'.
+  "The action list to append to the `gs-fun-toggle-popper-buffers' `grid-select'.
 The Key values here will be shown along with the active popper-buffers
 and will call the functions given if chosen.")
 
@@ -180,6 +183,25 @@ a 'Stop and delete it.")
 (defvar gs-fun-ffmpeg-buffer "*gs-fun-ffmpeg*"
   "The buffer to use when running ffmpeg.")
 
+;;-----------------------------------------------------------------
+;; Filtering buffer lists.
+
+(defvar gs-fun-shell-modes '(eshell-mode shell-mode term-mode vterm-mode))
+
+(defvar gs-fun-repl-modes '(ielm-mode
+                      inferior-python-mode
+                      cider-repl-mode
+                      slime-mode
+                      fennel-repl-mode
+                      matlab-shell-mode
+                      eshell-mode
+                      shell-mode
+                      term-mode
+                      vterm-mode
+                      geiser-repl-mode
+                      eat-mode
+                      jupyter-repl-mode
+                      inferior-ess-julia-mode))
 ;;----------------------------------------------------------------
 ;; Miscellaneous interactive functions.
 ;;----------------------------------------------------------------
@@ -217,22 +239,109 @@ Actions are named for single letter selection. The options,
 
 ;; Lots of things should be done with display-buffer-alist.
 
+(defun gs-fun-toggle-repl-buffers ()
+  "A grid select for Repl buffers.
+These should be in popper but sometimes are not at first."
+  (interactive)
+  (gs-fun-buffer-select :action 'popper-toggle
+                  :action-list gs-fun-buffer-actions
+                  :buffer-type :repl))
 
-(cl-defun gs-fun-goto-buffer (&key source files file-or-process no-popper)
-  "Use `grid-select' to goto a buffer.
-Give a list of buffer names from SOURCE. SOURCE will default to
-`gs-fun-buffer-source'. Filter the list accordingly. FILES indicates file
-buffers only, FILE-OR-PROCESS true will return only buffers with files
-or processes. NO-POPPER will remove any popper buffers from the list."
+(defun gs-fun-toggle-shell-buffers ()
+  "A grid select for Repl buffers.
+These should be in popper but sometimes are not at first."
+  (interactive)
+  (gs-fun-buffer-select :action 'popper-toggle
+                  :action-list gs-fun-popper-toggle
+                  :buffer-type :shell))
+
+(defun gs-fun-toggle-shell-or-repl-buffers ()
+  "A grid select for Repl buffers.
+These should be in popper but sometimes are not at first."
+  (interactive)
+  (gs-fun-buffer-select :action 'popper-toggle
+                  :action-list gs-fun-popper-toggle
+                  :buffer-type :shell-or-repl))
+
+(defun gs-fun-goto-dired-buffer ()
+  "A grid select for Dired buffers."
+  (interactive)
+  (gs-fun-buffer-select :action gs-fun-default-buffer-action
+                  :action-list gs-fun-buffer-actions
+                  :buffer-type :dired
+                  :no-popper t
+                  :not-current))
+
+(defun gs-fun-goto-file-buffer ()
+  "A grid select for file buffers."
+  (interactive)
+  (gs-fun-buffer-select :action gs-fun-default-buffer-action
+                  :action-list gs-fun-buffer-actions
+                  :buffer-type :file
+                  :no-popper t
+                  :not-current t))
+
+(defun gs-fun-goto-file-or-dired-buffer ()
+  "A grid select for file and Dired buffers."
+  (interactive)
+  (gs-fun-buffer-select :action gs-fun-default-buffer-action
+                  :action-list gs-fun-buffer-actions
+                  :buffer-type :file-or-dired
+                  :no-popper t
+                  :not-current))
+
+(defun gs-fun-goto-file-or-process-buffer ()
+  "A grid select for file and process buffers."
+  (interactive)
+  (gs-fun-buffer-select :action gs-fun-default-buffer-action
+                  :action-list gs-fun-buffer-actions
+                  :buffer-type :file-or-process
+                  :no-popper t
+                  :not-current t))
+
+(defun gs-fun-toggle-popper-buffer ()
+  "A grid select for file buffers."
+  (interactive)
+  (gs-fun-buffer-select :popper-source t
+                  :action 'gs-fun-popper-toggle
+                  :action-list gs-fun-popper-actions))
+
+(defun gs-fun-goto-buffer ()
+  "Grid select with all buffers from source without popper buffers."
+  (interactive)
+  (gs-fun-buffer-select :action gs-fun-default-buffer-action
+                  :action-list gs-fun-buffer-actions
+                  :no-popper t
+                  :not-current t))
+
+(cl-defun gs-fun-buffer-select (&key action action-list
+                               source popper-source
+                               buffer-type
+                               not-visible only-visible
+                               no-popper not-current)
+  "Give a `grid-select' for the list of buffers asked for.
+ACTION is the action function to use for the buffers. ACTION-LIST is the
+action list to use. The default action is defined in
+gs-fun-defaut-buffer-action SOURCE defaults to `gs-fun-buffer-source'. If
+POPPER-SOURCE is true, Popper will be queried with the the same SOURCE.
+See: `gs-fun-buffers' and `gs-fun-buffer-names' for a full explanation of the values
+for BUFFER-TYPE, NOT-VISIBLE, ONLY-VISIBLE and NO-POPPER. Possible types
+are :file, :file-or-process, :dired, :file-or-dired, :shell, and :repl.
+NOT-VISIBLE and NO-POPPER will further filter the list to remove visible
+buffers and popper buffers if they are set to true.
+NOT-CURRENT will eliminate the current buffer from the list if present."
   (interactive)
   (message "Switch to buffer.")
   (grid-select :items (gs-fun-buffer-names
                        :source source
-                       :files files
-                       :file-or-process file-or-process
-                       :no-popper no-popper)
-               :action 'switch-to-buffer
-               :action-list gs-fun-buffer-actions
+                       :popper-source popper-source
+                       :buffer-type buffer-type
+                       :not-visible not-visible
+                       :only-visible only-visible
+                       :no-popper no-popper
+                       :not-current not-current)
+               :action action
+               :action-list action-list
                :history-key :buffer
                :current-item (buffer-name)
                :column-width gs-fun-buffer-name-column-size
@@ -241,29 +350,14 @@ or processes. NO-POPPER will remove any popper buffers from the list."
                :empty-face gs-fun-goto-buffer-empty-face
                :auto-select gs-fun-buffer-auto-select))
 
-(defun gs-fun-goto-popper-buffer (&optional source)
-  "Go to a popper buffer in list from SOURCE if there are any.
-Working with buffer names, not the buffers themselves. Provides
-a menu in the mini-buffer if the buffer chosen is not alive."
-  (interactive)
-  (message "Pop to Popper buffer.")
-  (grid-select :items (gs-fun-popper-buffers source)
-               :action 'gs-fun-popper-open-latest
-               :action-list gs-fun-popper-actions
-               :history-key :buffer
-               :current-item (buffer-name)
-               :column-width gs-fun-buffer-name-column-size
-               :grid-face gs-fun-goto-buffer-grid-face
-               :current-face gs-fun-goto-buffer-current-face
-               :empty-face gs-fun-goto-buffer-empty-face
-               :auto-select gs-fun-buffer-auto-select))
-
-(cl-defun gs-fun-kill-buffers (&key source files file-or-process no-popper)
+(cl-defun gs-fun-kill-buffers (&key source popper-source
+                              buffer-type not-visible only-visible no-popper)
   "A recursive function to select and kill buffers.
 It will stop when no choice is made.
 Give a list of buffer names from SOURCE.
-SOURCE will default to `gs-fun-buffer-source'. Filter the list accordingly.
-FILES indicates file buffers only, FILE-OR-PROCESS true will return
+SOURCE will default to `gs-fun-buffer-source'. Filter the list according
+to BUFFER-TYPE, NOT-VISIBLE and NO-POPPER and POPPER-SOURCE.
+LES indicates file buffers only, FILE-OR-PROCESS true will return
 only buffers with files or processes. NO-POPPER will remove any
 popper buffers from the list.
 
@@ -276,8 +370,11 @@ little world. So we recurse here."
   (message "Kill Buffers")
   (when (grid-select :items (gs-fun-buffer-names
                              :source source
-                             :files files
-                             :file-or-process file-or-process
+                             :popper-source popper-
+                             source
+                             :buffer-type buffer-type
+                             :not-visible not-visible
+                             :only-visible only-visible
                              :no-popper no-popper)
                      :action 'kill-buffer
                      :column-width gs-fun-buffer-name-column-size
@@ -290,37 +387,123 @@ little world. So we recurse here."
 ;; Getting buffer lists.
 ;;----------------------------------------------------------------
 
-(cl-defun gs-fun-buffer-names (&key source files file-or-process no-popper)
+;; Choose one or none.
+;; List buffers that are:
+;;
+;; with-a-file
+;; with-a-file-or-process
+;; with-dired-mode
+;; with-a-file-or-dired
+;; with-a-shell mode.  eshell, shell, term, etc.
+;; with-a-repl mode. ielm, slime, cider-repl, etc.
+;; popper-buffers
+
+;; filter with:
+;; not-visible
+;; not-a-popper-buffer
+
+(cl-defun gs-fun-buffer-names (&key source popper-source buffer-type
+                              no-popper not-visible only-visible
+                              not-current)
   "Give a list of buffer names from SOURCE.
 SOURCE will default to `gs-fun-buffer-source'. Filter the list accordingly.
-FILES indicates file buffers only, FILE-OR-PROCESS true will return
-only buffers with a FILE-OR-PROCESS. NO-POPPER will remove any
-popper buffers from the list."
-  (let* ((no-popper (or no-popper gs-fun-no-popper))
-         (buffer-names
-          (delete nil
-                  (mapcar #'buffer-name
-                          (gs-fun-buffers :source source
-                                    :files files
-                                    :file-or-process file-or-process)))))
-    (if no-popper
-        (gs-fun-minus-popper buffer-names source)
-      buffer-names)))
+SOURCE should be :all or nil, :project, :projectile, or :perspective
+POPPER-SOURCE true will query popper for its buffers using SOURCE.
+BUFFER-TYPE can have one of several values:
 
-(cl-defun gs-fun-buffers (&key source files file-or-process)
+:file will return only buffers with files.
+:file-or-process will return buffers with files or processes.
+:dired will return only buffers in `dired-mode'.
+:file-or-dired will return only buffers with files or Dired.
+:shell will return buffers with a `shell-mode' as defined in the
+variable `gs-fun-shell-modes'.
+:repl will return buffers with a repl-mode as defined in the
+variable `gs-fun-repl-modes'.
+
+NOT-CURRENT will eliminate the current buffer from the list.
+NOT-VISIBLE will filter out all visible buffers from the list.
+ONLY-VISIBLE will filter out all non-visible buffers from the list.
+
+NO-POPPER will remove any popper buffers from the list."
+  (let* ((no-popper (or no-popper gs-fun-no-popper)))
+    (delete nil
+            (mapcar #'buffer-name
+                    (gs-fun-buffers :source source
+                              :popper-source popper-source
+                              :buffer-type buffer-type
+                              :no-popper no-popper
+                              :not-visible not-visible
+                              :only-visible only-visible
+                              :not-current not-current)))))
+
+(cl-defun gs-fun-buffers (&key source popper-source buffer-type
+                         not-visible only-visible no-popper
+                         not-current)
   "Give a list of buffers from SOURCE.
 SOURCE will default to `gs-fun-buffer-source'. Filter the list accordingly.
-FILES indicates file buffers only, FILE-OR-PROCESS true will return
-only buffers with files or processes."
-  (let* ((buffers (gs-fun-buffers-from-source source)))
-    (cond (file-or-process
-           (gs-fun-buffers-with-file-or-process buffers))
-          (files (gs-fun-file-buffers  buffers))
-          (t buffers))))
+POPPER-SOURCE true, will query popper for its buffers using SOURCE.
+This happens at the beginning so the following buffer-type filters
+also still apply.
+
+BUFFER-TYPE can have one of several values:
+:file will return only buffers with files.
+:file-or-process will return buffers with files or processes.
+:dired will return buffers with `dired-mode'.
+:file-or-dired will return only buffers with files or Dired.
+:shell will return buffers with a `shell-mode' as defined in the
+variable `gs-fun-shell-modes'.
+:repl will return buffers with a repl-mode as defined in the
+variable `gs-fun-repl-modes'.
+
+After the buffers have been filtered by one of the above, they
+can then also be filtered to remove popper buffers and visible
+buffers.
+
+NOT-CURRENT will eliminate the current buffer from the list.
+NO-POPPER will filter out any popper buffers in the list.
+NOT-VISIBLE will filter out all visible buffers from the list.
+ONLY-VISIBLE will filter out all non-visible buffers from the list."
+  
+  (let* ((no-popper (or no-popper gs-fun-no-popper))
+         (no-popper (if popper-source 0 no-popper))
+         (no-popper (if (and no-popper
+                             (not (numberp no-popper))) 1 0))
+         (no-popper (cond ((< 0 no-popper ) t)
+                          ((> 1 no-popper ) nil)))
+         (buffers (if popper-source
+                      (gs-fun-popper-buffers source)
+                    (gs-fun-buffers-from-source source)))
+         
+         (filtered-buffers
+          (cond
+           ((eq :file buffer-type) (gs-fun-file-buffers  buffers))
+           ((eq :file-or-process buffer-type)
+            (gs-fun-buffers-with-file-or-process buffers))
+           ((eq :dired buffer-type)
+            (gs-fun-buffers-with-dired buffers))
+           ((eq :file-or-dired buffer-type)
+            (gs-fun-buffers-with-file-or-dired buffers))
+           ((eq :shell buffer-type)
+            (gs-fun-buffers-with-a-shell buffers))
+           ((eq :repl buffer-type)
+            (gs-fun-buffers-with-a-repl buffers))
+           (t buffers)))
+         (filtered-buffers (if no-popper
+                               (gs-fun-buffers-not-in-popper filtered-buffers)
+                             filtered-buffers))
+         (filtered-buffers (if not-current 
+                               (delete (current-buffer) filtered-buffers)
+                             filtered-buffers))
+         (filtered-buffers (if only-visible 
+                               (gs-fun-buffers-only-visible filtered-buffers)
+                             filtered-buffers)))
+    (if (and not-visible (not only-visible))
+        (gs-fun-buffers-not-visible filtered-buffers)
+      filtered-buffers)))
 
 (defun gs-fun-buffers-from-source (&optional source)
   "Retrieve buffer list from SOURCE.
-Sources are :all :perspective :projectile and :project."
+Sources are :all or nil, :perspective :projectile and :project."
   (let ((source (or source gs-fun-buffer-source)))
     (cond
      ((equal :all source) (buffer-list))
@@ -330,13 +513,12 @@ Sources are :all :perspective :projectile and :project."
      (t (buffer-list)))) )
 
 (defun gs-fun-popper-buffers (&optional source)
-  "Get a list of the Popper buffers in this popper group from SOURCE.
-Actually it is only grouped by perspective if the `popper-group-function'
-is `popper-group-by-perspective'."
-  
-  ;; find the buried ones, otherwise they don't become popper buffers
-  ;; until you visit them.
-  
+  "Get a list of the Popper buffers in the popper group for SOURCE.
+The default is to let Popper use it's settings for SOURCE it it's
+`popper-group-function'."
+
+  ;; adapted from popper code. Only groups buried buffers.
+  ;; open buffers don't know their group.
   (let* ((source (or source gs-fun-buffer-source))
          (group-function
           (cond
@@ -346,15 +528,16 @@ is `popper-group-by-perspective'."
            (t nil)))
          (group (when group-function
                   (funcall group-function))))
-    (mapcar #'cdr
-            (alist-get group popper-buried-popup-alist nil nil 'equal))))
+    
+    ;; add in the open ones.
+    (append 
+     (mapcar #'cdr
+             (alist-get group popper-buried-popup-alist nil nil 'equal))
+     (mapcar #'cdr popper-open-popup-alist))))
 
-(defun gs-fun-minus-popper (name-list &optional source)
-  "Give the NAME-LIST of buffers minus any Popper buffers from SOURCE."
-  (sort (seq-difference
-         name-list
-         (gs-fun-get-buffer-names (gs-fun-popper-buffers source)))
-        :reverse 1))
+;;--------------------------------------------------------------------
+;; The buffer filters.
+;;--------------------------------------------------------------------
 
 (defun gs-fun-file-buffers (buffers)
   "Returns a list of BUFFERS visiting files."
@@ -362,11 +545,108 @@ is `popper-group-by-perspective'."
                     buffers))
 
 (defun gs-fun-buffers-with-file-or-process (buffers)
-  "Return only those BUFFERS backed by files or processes."
+  "Return only those BUFFERS with files or processes."
   (cl-remove-if-not (lambda (b) (or (buffer-file-name b)
-                                    (get-buffer-process b)))
+                               (get-buffer-process b)))
                     buffers))
 
+(defun gs-fun-buffers-with-dired (buffers)
+  "Return only those BUFFERS with `dired-mode'."
+  (cl-remove-if-not (lambda (b) (or (buffer-file-name b)
+                               (eq (buffer-mode b) 'dired-mode)))
+                    buffers))
+
+(defun gs-fun-buffers-with-file-or-dired (buffers)
+  "Return only those BUFFERS with files or Dired."
+  (cl-remove-if-not (lambda (b) (or (buffer-file-name b)
+                               (eq (buffer-mode b) 'dired-mode)))
+                    buffers))
+
+(defun gs-fun-buffers-not-visible (buffers)
+  "Return only those BUFFERS that are NOT visible."
+  (cl-remove-if (lambda (b) (get-buffer-window b))
+                buffers))
+
+(defun gs-fun-buffers-only-visible (buffers)
+  "Return only those BUFFERS that are visible."
+  (cl-remove-if-not (lambda (b) (get-buffer-window b))
+                    buffers))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;TODO;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; (defun gs-fun-buffers-with-regex-in-list (buffers regex-list)
+;;   "Return only those BUFFERS with a name matching a regex.
+;; REGEX-LIST should be a list of regex string to match
+;; against he buffer names."
+;;   (cl-remove-if-not (lambda (b)
+;;                       (cl-some (lambda (x)
+;;                                  (eq (buffer-mode b) x))
+;;                                regex-list))
+;;                     buffers))
+
+(defun gs-fun-buffers-with-mode-in-list (buffers mode-list)
+  "Return only those BUFFERS with modes in MODE-LIST.
+MODE-LIST is a list of modes to compare against."
+  (cl-remove-if-not (lambda (b)
+                      (cl-some (lambda (x)
+                                 (eq (buffer-mode b) x))
+                               mode-list))
+                    buffers))
+
+(defun gs-fun-buffers-with-a-shell (buffers)
+  "Return only those BUFFERS with shell like modes.
+The mode list is defined in `gs-fun-shell-modes'."
+  (gs-fun-buffers-with-mode-in-list buffers gs-fun-shell-modes))
+
+(defun gs-fun-buffers-with-a-repl (buffers)
+  "Return only those BUFFERS with shell like modes.
+The mode list is defined in `gs-fun-repl-modes'."
+  (gs-fun-buffers-with-mode-in-list buffers gs-fun-repl-modes))
+
+(defun gs-fun-buffers-with-a-shell-or-repl (buffers)
+  "Return only those BUFFERS with shell like modes.
+The mode list is defined in `gs-fun-repl-modes'."
+  (append (gs-fun-buffers-with-mode-in-list buffers gs-fun-repl-modes)
+          (gs-fun-buffers-with-mode-in-list buffers gs-fun-shell-modes)))
+
+(defun gs-fun-buffers-not-in-popper (buffers)
+  "Return only those BUFFERS with eshell or shell.
+MODE-LIST is a list of modes to compare against."
+  (message "not-in-popper Buffers:\n %s" buffers)
+  (let ((popper-buffer-list (gs-fun-popper-buffers)))
+    (cl-remove-if (lambda (b)
+                    (cl-some (lambda (x)
+                               (equal x b))
+                             popper-buffer-list))
+                  buffers)))
+
+;;----------------TODO---------Cycle-buffers------------
+;; Maybe doesn't belong here.
+
+(defun gs-fun-cycle-buffers (buffers &optional backwards)
+  "Cycle throught a list of BUFFERS.
+Optional argument BACKWARDS reverses direction.")
+
+(defun :cycle-global-shell-buffers ()
+  "Cycle through the Shell buffers in the main perspective.")
+
+(defun gs-fun-cycle-last-four-buffers ()
+  "Move between the last 4 buffers visited even if visible.
+brings up or moves to the buffer selected.")
+
+(defun gs-fun-toggle-eshell-buffer (&optional name regexp)
+  "Show or hide a eshell buffer.
+Looks for repl buffer in source group and opens the first one. Or opens
+the buffer matching the NAME or REGEXP given.")
+
+(defun gs-fun-toggle-repl-buffer (&optional name regexp)
+  "Show or hide a repl buffer.
+Looks for repl buffer in source group and opens the first one. Or opens
+the buffer matching the NAME or REGEXP given.")
+
+(defun gs-fun-toggle-persp-repl-buffer (&optional name regexp)
+  "Show or hide a repl buffer.
+Looks for repl buffer in source group and opens the first one. Or opens
+the buffer matching the NAME or REGEXP given.")
 ;;----------------------------------------------------------------
 ;; Buffer helper functions.
 ;;----------------------------------------------------------------
@@ -386,13 +666,88 @@ the buffer here."
         (select-window window)
       (switch-to-buffer buffer-name))))
 
-(defun gs-fun-popper-open-latest (buffer)
-  "Action function for loading a popper BUFFER when found."
-  (when buffer
-    (if (buffer-live-p (get-buffer buffer))
-        (display-buffer buffer)
-      (with-current-buffer buffer
-        (run-hooks 'popper-open-popup-hook)))))
+;; popper open, close and toggle.
+
+(cl-defun gs-fun-get-a-buffer (buffer prompt &key grid-select source popper-source buffer-type
+                                not-visible only-visible no-popper not-current)
+  "Get a buffer one way or another.
+If BUFFER is given, sweet! If not get a list of buffers according to the
+criteria given. If there is only one, then that buffer will be used. If
+more than one `completing-read' will use PROMPT unless GRID-SELECT is
+true. For SOURCE, POPPER-SOURCE BUFFER-TYPE, NO-POPPER, NOT-VISIBLE
+ONLY-VISIBLE AND NOT-CURRENT see the documentation for gs-fun-buffers."
+  (let* ((buffer-list (when (not buffer)
+                        (gs-fun-buffer-names :source source
+                                       :popper-source popper-source
+                                       :buffer-type buffer-type
+                                       :no-popper no-popper
+                                       :not-current not-current 
+                                       :only-visible only-visible
+                                       :not-visible not-visible)))
+         (buffer (if buffer
+                     buffer
+                   (if (eq 1 (length buffer-list))
+                       (car buffer-list)
+                     nil))))
+    
+    (if (not buffer)
+        (if grid-select
+            (grid-select :items buffer-list)
+          (completing-read prompt
+                           buffer-list t))
+      buffer)))
+
+(defun gs-fun-popper-open (&optional buffer grid-select buffer-type)
+  "Action function for loading a popper BUFFER when found.
+Pop BUFFER given, if not given look in in the `buffer-list.'
+If there is only one item, use it. If there is more prompt
+with the list using `completing-read' or GRID-SELECT if true.
+If BUFFER-TYPE is given the popper choices will be filtered
+accorindingly."
+  (interactive)
+  (let* ((buffer (gs-fun-get-a-buffer buffer "Buffer to pop: "
+                                :popper-source t
+                                :buffer-type buffer-type                                
+                                :not-current t 
+                                :not-visible t
+                                :grid-select grid-select)))
+    
+    (when buffer
+      (if (buffer-live-p (get-buffer buffer))
+          (display-buffer buffer)
+        (with-current-buffer buffer
+          (run-hooks 'popper-open-popup-hook))))))
+
+(defun gs-fun-popper-close (&optional buffer grid-select buffer-type)
+  "Close a popper BUFFER if it is displayed.
+If true GRID-SELECT will be used instead of `completing-read.'
+Choices will be filter according to BUFFER-TYPE if given."
+  (interactive)
+  (let* ((buffer (gs-fun-get-a-buffer buffer "Buffer to pop: "
+                                :popper-source t
+                                :buffer-type buffer-type                                
+                                :only-visible t
+                                :grid-select grid-select))
+         (window (get-buffer-window buffer)))
+    
+    (when window
+      (popper--delete-popup (get-buffer-window buffer)))))
+
+(defun gs-fun-popper-toggle (&optional buffer grid-select buffer-type)
+  "Open or close a popper BUFFER.
+If true GRID-SELECT will be used instead of `completing-read.'
+Choices will be filter in accordance with BUFFER-TYPE."
+  (interactive)
+  (let* ((buffer (gs-fun-get-a-buffer buffer "Buffer to pop: "
+                                :popper-source t
+                                :buffer-type buffer-type
+                                :only-visible t
+                                :grid-select grid-select))
+         (window (get-buffer-window buffer)))
+    
+    (if window 
+        (popper--delete-popup window)
+      (gs-fun-popper-open buffer))))
 
 (defun gs-fun-get-buffer-names (buffers)
   "Return a list of the BUFFERS names."
@@ -410,9 +765,9 @@ the buffer here."
 
 (defun gs-fun-rrepo-persp-this (&optional install-id)
   "Open a perspective on the current rrepo installation record.
-Searches the known persp-topics using the installation path.
+Searches the known `persp-topics' using the installation path.
 If it finds a match it uses that topic. If there is no match
-it creates a quick topic using the install-id and path."
+it creates a quick topic using the INSTALL-ID and path."
   (interactive)
   (let* ((install-id (rrepo-get-id install-id))
          (install-path (rrepo-installation-path install-id))
