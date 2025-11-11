@@ -245,22 +245,21 @@ Actions are named for single letter selection. The options,
   "Buffer selection configurations for easy list and `grid-select' creation.")
 ;; define your own buffer-selects.
 
+;; Action list can be nil, a variable name containing a list,
+;; or a list.
 (setq gs-fun-buffer-select-configurations
       '(((:name . repls)
          (:action . gs-fun-popper-toggle)
-         (:action-list gs-fun-buffer-actions)
          (:popper-source . t)
          (:buffer-type . :repl))
         
         ((:name . shells)
          (:action . gs-fun-popper-toggle)
-         (:action-list gs-fun-buffer-actions)
          (:popper-source . t)
          (:buffer-type . :shell))
         
         ((:name . repls-shells)
          (:action . gs-fun-popper-toggle)
-         (:action-list gs-fun-buffer-actions)
          (:popper-source . t)
          (:buffer-type . :shell-or-repl))
         
@@ -269,12 +268,14 @@ Actions are named for single letter selection. The options,
          (:action-list . gs-fun-popper-actions)
          (:popper-source . t))
         
+        ;; non-popper
+        
         ((:name . dired)
          (:action . gs-fun-switch-to-buffer)
          (:buffer-type . :dired)
          (:no-popper . t)
          (:not-current . t))
-        
+
         ((:name . files)
          (:action . gs-fun-switch-to-buffer)
          (:buffer-type . :file)
@@ -295,12 +296,14 @@ Actions are named for single letter selection. The options,
         
         ((:name . all)
          (:action . gs-fun-switch-to-buffer)
+         (:action-list . gs-fun-buffer-actions)
          (:no-popper . t))))
 
 ;; Possible buffer-list-configuration fields:
 ;;
 ;; :action .      Action function for grid-select
-;; :action-list . List of Action items for grid-select.
+;; :action-list . List of Action items for grid-select. Can be the
+;;                symbol name of the variable holding a list.
 
 ;; :source .        Buffer-list source if not the default.
 ;; :popper-source . Ask popper for it's buffer-list according to source.
@@ -336,7 +339,6 @@ Actions are named for single letter selection. The options,
 (defun gs-fun-grid-select-buffer (name)
   "Create a `grid-select' using the buffer configuration with NAME."
   (let-alist (gs-fun-get-buffer-config name)
-    (message "Switch to buffer.")
     (grid-select :items (gs-fun-buffer-names
                          :source .:source
                          :popper-source .:popper-source
@@ -350,7 +352,10 @@ Actions are named for single letter selection. The options,
                          :in-modes .:in-modes
                          :not-in-modes .:not-in-modes)
                  :action .:action
-                 :action-list .:action-list
+                 ;; get the value of action-list as needed.
+                 :action-list (if (listp .:action-list)
+                                  .:action-list
+                                (symbol-value .:action-list))
                  :history-key :buffer
                  :current-item (buffer-name)
                  :column-width gs-fun-buffer-name-column-size
@@ -378,7 +383,7 @@ These should be in popper but sometimes are not at first."
   "A grid select for Repl buffers.
 These should be in popper but sometimes are not at first."
   (interactive)
-  (gs-fun-grid-select-buffers 'shell-or-repl))
+  (gs-fun-grid-select-buffer 'shell-or-repl))
 
 (defun gs-fun-goto-dired-buffer ()
   "A grid select for Dired buffers."
