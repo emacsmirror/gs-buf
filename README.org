@@ -102,7 +102,7 @@ This does *not apply* to to the =kill-buffers= selector.
 
 ** +Four+, +Five+, +Six,+ +Five+, +Four+ More, Functions, ...
 
-These keep growing and shrinking. This is the spawing place for new functionalities
+These keep growing and shrinking. This is the spawning place for new functionalities
 and packages.  Much of which is growing around using grid-select.
 
 *** Window functions
