@@ -269,14 +269,14 @@ a 'Stop and delete it.")
 Possible buffer-list-configuration fields:
 
 For grid-select:
-:action .      Action function for grid-select
-:action-list . List of Action items for grid-select. Can be the
+:action .      Action function for `grid-select'
+:action-list . List of Action items for `grid-select'. Can be the
 symbol name of the variable holding a list or an
 actual list..
 
 For retrieval of the buffer list:
 :source .        Buffer-list source if not the default.
-:popper-source . Ask popper for it's buffer-list according to source.
+:popper-source . Ask popper for it's `buffer-list' according to source.
 :buffer-type .     :file, :dired, :shell, :repl, :file-or-process,
 :file-or-dired, :shell-or-repl, and :special.
 :not-visible .   If true only non-visible buffers.
@@ -308,7 +308,7 @@ name is used to populate the buffer-select grid or choose a buffer-ring.")
 (defvar gs-fun-buffer-rings nil
   "An alist of actual buffer rings by name.
 
-They are created directly from the gs-fun-buffer-select-configurations
+They are created directly from the `gs-fun-buffer-select-configurations'
 and share the same names.
 
 These should be repopulated as needed by different hooks depending upon
