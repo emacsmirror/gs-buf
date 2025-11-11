@@ -258,7 +258,7 @@ Actions are named for single letter selection. The options,
          (:popper-source . t)
          (:buffer-type . :shell))
         
-        ((:name . repls-shells)
+        ((:name . shells-or-repls)
          (:action . gs-fun-popper-toggle)
          (:popper-source . t)
          (:buffer-type . :shell-or-repl))
@@ -290,7 +290,7 @@ Actions are named for single letter selection. The options,
         
         ((:name . files-or-processes)
          (:action . gs-fun-switch-to-buffer)
-         (:buffer-type . :files-or-processes)
+         (:buffer-type . :file-or-process)
          (:no-popper . t)
          (:not-current . t))
         
@@ -318,13 +318,52 @@ Actions are named for single letter selection. The options,
 ;; :in-modes  .     A list of modes to match.
 ;; :not-in-modes .  A list of modes to not match.
 
+;; buffer type to configuration map.
+
+(defvar gs-fun-buffer-to-configuration-map nil
+  "A list to associate buffer-type to a buffer-configuration.
+the buffer-type keyword for a key
+and a buffer configuration name for the value.")
+
+(setq gs-fun-buffer-to-configuration-map
+      '((:file . files)
+        (:process . files-or-processes)
+        (:dired . dired)
+        (:repl . shells)
+        (:shell . repls)))
+
+(defun gs-fun-auto-buffer-select ()
+  "Automatically choose a buffer list for the current buffer.
+Looks at the current buffer, determines the type, then
+looks to the gs-fun-buffer-to-configuration map to retrieve the
+associated buffer configuration and display a select grid with
+that configuration."
+  (interactive)
+  (gs-fun-select-buffer
+   (gs-fun-get-buffer-config-for-current-buffer)))
+
+(defun gs-fun-get-buffer-config-for-current-buffer ()
+  "Find the associated buffer config name for the current buffer."
+  (car (assoc (gs-fun-get-current-buffer-type)
+              gs-fun-buffer-to-configuration-map)))
+
+(defun gs-fun-get-current-buffer-type ()
+  "Determine the buffer type of the current buffer."
+  (let* ((buffer (current-buffer))
+         (buf-list (list buffer)))
+    (cond
+     ((< 0 (length (gs-fun-file-buffers buf-list))) :file)
+     ((< 0 (length (gs-fun-buffers-with-file-or-process buf-list))) :process)
+     ((< 0 (length (gs-fun-buffers-with-dired buf-list))) :dired)
+     ((< 0 (length (gs-fun-buffers-with-a-shell buf-list))) :shell)
+     ((< 0 (length (gs-fun-buffers-with-a-repl buf-list))) :repl))))
 
 (defun gs-fun-grid-select-buffer-config ()
   "A grid select for the various buffer configurations."
   (interactive)
   
   (grid-select :items (gs-fun-get-buffer-config-names)
-               :action #'gs-fun-grid-select-buffer))
+               :action #'gs-fun-select-buffer))
 
 (defun gs-fun-get-buffer-config-names ()
   "Give a list of the buffer-configuration names."
@@ -336,8 +375,9 @@ Actions are named for single letter selection. The options,
   (car (seq-filter (lambda (x) (eq (alist-get :name x) name))
                    gs-fun-buffer-select-configurations)))
 
-(defun gs-fun-grid-select-buffer (name)
+(defun gs-fun-select-buffer (name)
   "Create a `grid-select' using the buffer configuration with NAME."
+  (interactive)
   (let-alist (gs-fun-get-buffer-config name)
     (grid-select :items (gs-fun-buffer-names
                          :source .:source
@@ -371,52 +411,52 @@ Actions are named for single letter selection. The options,
   "A grid select for Repl buffers.
 These should be in popper but sometimes are not at first."
   (interactive)
-  (gs-fun-grid-select-buffer 'repl))
+  (gs-fun-select-buffer 'repl))
 
 (defun gs-fun-toggle-shell-buffers ()
   "A grid select for Repl buffers.
 These should be in popper but sometimes are not at first."
   (interactive)
-  (gs-fun-grid-select-buffer 'shell))
+  (gs-fun-select-buffer 'shell))
 
 (defun gs-fun-toggle-shell-or-repl-buffers ()
   "A grid select for Repl buffers.
 These should be in popper but sometimes are not at first."
   (interactive)
-  (gs-fun-grid-select-buffer 'shell-or-repl))
+  (gs-fun-select-buffer 'shell-or-repl))
 
 (defun gs-fun-goto-dired-buffer ()
   "A grid select for Dired buffers."
   (interactive)
-  (gs-fun-grid-select-buffer 'dired))
+  (gs-fun-select-buffer 'dired))
 
 (defun gs-fun-goto-file-buffer ()
   "A grid select for file buffers."
   (interactive)
-  (gs-fun-grid-select-buffer 'file))
+  (gs-fun-select-buffer 'file))
 
 (defun gs-fun-goto-file-or-dired-buffer ()
   "A grid select for file and Dired buffers."
   (interactive)
-  (gs-fun-grid-select-buffer 'file-or-dired))
+  (gs-fun-select-buffer 'file-or-dired))
 
 (defun gs-fun-goto-file-or-process-buffer ()
   "A grid select for file and process buffers."
   (interactive)
-  (gs-fun-grid-select-buffer 'file-or-process))
+  (gs-fun-select-buffer 'file-or-process))
 
 (defun gs-fun-toggle-popper-buffer ()
   "A grid select for file buffers."
   (interactive)
-  (gs-fun-grid-select-buffer 'popper))
+  (gs-fun-select-buffer 'popper))
 
 (defun gs-fun-goto-buffer ()
   "Grid select with all buffers from source without popper buffers."
   (interactive)
-  (gs-fun-grid-select-buffer 'all))
+  (gs-fun-select-buffer 'all))
 
 
-;; This is no longer used. See above.
+;; This is no longer used leaving in case someone wants it. See above.
 (cl-defun gs-fun-buffer-select (&key action action-list
                                source popper-source
                                buffer-type
@@ -433,9 +473,9 @@ See: `gs-fun-buffers' and `gs-fun-buffer-names' for a full explanation of the va
 for BUFFER-TYPE, NOT-VISIBLE, ONLY-VISIBLE and NO-POPPER. Possible types
 are :file, :file-or-process, :dired, :file-or-dired, :shell, and :repl.
 NOT-VISIBLE and NO-POPPER will further filter the list to remove visible
-buffers and popper buffers if they are set to true.
-NOT-CURRENT will eliminate the current buffer from the list if present.
-Optional argument IN-MODES will search the mode liste given."
+buffers and popper buffers if they are set to true. NOT-CURRENT will
+eliminate the current buffer from the list if present. Optional argument
+IN-MODES will search the mode liste given."
   (interactive)
   (message "Switch to buffer.")
   (grid-select :items (gs-fun-buffer-names
@@ -592,6 +632,8 @@ ONLY-VISIBLE will filter out all non-visible buffers from the list."
             (gs-fun-buffers-with-a-shell buffers))
            ((eq :repl buffer-type)
             (gs-fun-buffers-with-a-repl buffers))
+           ((eq :shell-or-repl buffer-type)
+            (gs-fun-buffers-with-a-shell-or-repl buffers))
            (t buffers)))
          (filtered-buffers (if in-modes
                                (gs-fun-buffers-with-mode-in-list
