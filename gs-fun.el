@@ -68,10 +68,10 @@
 ;; faces that work well with Grid-Select
 ;;
 ;; All of these functions use the buffer names and get the buffer from
-;; the names as needed.
+;; the names as needed. Select buffer will ask for a configuration 
+;; from a selection when called interactively.
 ;;
 ;;  - gs-fun-select-buffer
-;;  - gs-fun-select-buffer-config
 ;;  - gs-fun-auto-select-buffer
 ;;  - gs-fun--select-buffer
 ;;  - gs-fun-kill-buffers
@@ -370,13 +370,6 @@ Actions are named for single letter selection. The options,
 ;;the function below that goes to the active window for a buffer instead
 ;; of bringing it into the active window.
 
-
-(defun gs-fun-grid-select-buffer-config ()
-  "A grid select for the various buffer configurations."
-  (interactive)
-  (gs-fun-buffer-grid-select :items (gs-fun-get-buffer-config-names)
-                       :action #'gs-fun-select-buffer))
-
 (defun gs-fun-auto-select-buffer ()
   "Automatically choose a buffer list for the current buffer.
 Looks at the current buffer, determines the type, then
@@ -391,8 +384,7 @@ that configuration."
   "Create a `grid-select' using the buffer configuration with NAME."
   (interactive
    (list
-    (completing-read "Choose a configuration: "
-                     (gs-fun-get-buffer-config-names) nil t)))
+    (gs-fun-buffer-grid-select :items (gs-fun-get-buffer-config-names))))
   (let-alist (gs-fun-get-buffer-config name)
     (gs-fun-buffer-grid-select
      :items (gs-fun-buffer-names

@@ -213,19 +213,11 @@ buffers at once.
 
 Here are the grid-select functions.
 
-**** gs-fun-select-buffer-config
-
-This is just a way of seeing and using all the different
-buffer-select-configurations. It is convenient for testing.
-
-It gives a select grid of all the buffer-select-configurations
-which can be selected to open the grid-select for that configuration.
-
 **** gs-fun-select-buffer
 
 This is the top-level way to get a grid-select of buffer-names. It takes
 a configuration name, and off it goes.  Called interactively it
-presents a list of configuration names to choose from.
+presents a grid select of configuration names to choose from.
 
 Possible names in the default configurations are; all, popper, files,
 files-or-processes, dired, files-or-dired, shells, repls,
@@ -282,7 +274,7 @@ Selecting buffer lists by configuration name in a grid-select.
 
 ** Buffer Rings.
 
-Buffer rings work with the select-buffer-configurations. They are simple
+Buffer rings work with the select-buffer-configurations. They are simply
 a mirror of the the configurations realized in the form of  rings. Rings
 are not complicated. These are no exception.  They do require a bit
 of configuration in the form of hooks to be sure the rings are populated
@@ -292,7 +284,7 @@ with the right data at the right time.
 
 There are only four functions here.   The first two take a configuration
 name, the second two decide automatically based on the current buffer
-being visited.
+being visited.  So if you are visiting a file, you get a ring of file buffers.
 
 - =:gs-fun-previous-ring-buffer=
 - =:gs-fun-next-ring-buffer=
@@ -303,7 +295,7 @@ being visited.
 ** The buffer list backend
 
 This has continued to evolve and has reached a very flexible state.
-The central function, =gs-fun-buffer-names= and =gs-fun-buffers= have
+The central functions, =gs-fun-buffer-names= and =gs-fun-buffers= have
 become keyword functions and support numerous options for
 filtering.  Buffer names is just a pass through to =gs-fun-buffers=.
 
@@ -428,23 +420,17 @@ Here are some of the defaults:
 
 *** Using the buffer-select-configurations
 
-The configurations can be used directly by named by calling the
+The configurations can be used directly by name by calling the
 function =gs-fun-select-buffer=.  This will present a grid-select of
 buffers as always, with which ever configuration you choose.
 
-There is one additional function, =gs-fun-select-buffer-config= which
-presents a grid select of the buffer-select-configurations. It's action
-function is =gs-fun-select-buffer=. This makes it possible to see all the
-different groupings of buffers and then go to their selection. This also
-makes it super easy to test configurations to see if they do what you
-want.
+When called interactively =gs-fun-select-buffer= will present a grid
+select of the =select-buffer-configurations= to choose from.
 
 #+begin-src emacs-lisp
 (gs-fun-select-buffer 'all)
 
 (gs-fun-select-buffer 'files)
-
-(gs-fun-select-buffer-config)
 #+end_src
 
 *** Automatically within a context.
