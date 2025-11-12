@@ -392,7 +392,7 @@ that configuration."
   (interactive
    (list
     (completing-read "Choose a configuration: "
-                     (gs-fun-buffer-config-names) nil t)))
+                     (gs-fun-get-buffer-config-names) nil t)))
   (let-alist (gs-fun-get-buffer-config name)
     (gs-fun-buffer-grid-select
      :items (gs-fun-buffer-names
@@ -424,9 +424,14 @@ that configuration."
   "Find the associated buffer config name for the current buffer."
   (gs-fun-get-buffer-config  (gs-fun-get-current-buffer-type)))
 
-(defun gs-fun-get-buffer-config (name)
+(defun gs-fun-lookup-buffer-config-name (name)
   "Return the buffer-select-configuration with NAME."
   (cdr (assoc name gs-fun-buffer-to-configuration-map)))
+
+(defun gs-fun-get-buffer-config (name)
+  "Return the buffer list configuration with NAME."
+  (cdar (seq-filter (lambda (x) (eq (alist-get :name x) name))
+                    gs-fun-buffer-select-configurations)))
 
 (defun gs-fun-get-current-buffer-type ()
   "Determine the buffer type of the current buffer."
@@ -610,7 +615,7 @@ NO-POPPER will remove any popper buffers from the list."
                               :not-in-modes not-in-modes
                               :not-current not-current)))))
 
-(defun gs-fun-buffer-with-config (config)
+(defun gs-fun-buffers-with-config (config)
   "For convenience. Use CONFIG to get buffers."
   (let-alist config
     (gs-fun-buffers :source .:source
@@ -907,7 +912,7 @@ Automatically choose the ring based on the `current-buffer'."
   "Move to the previous buffer in the ring.
 Automatically choose the ring based on the `current-buffer'."
   (interactive)
-  (gs-fun-next-ring-buffer
+  (gs-fun-previous-ring-buffer
    (gs-fun-get-ring-for-current-buffer)))
 
 (defun gs-fun-next-ring-buffer (ring-name)
@@ -963,8 +968,13 @@ Using the BUFFER-SELECT-CONFIG given, retrieve a list of buffer names."
 ;; ring helpers.
 
 (defun gs-fun-get-ring-for-current-buffer ()
-  "Find the associated ring for the current buffer."
-  (gs-fun-get-ring (gs-fun-get-current-buffer-type)))
+  "Find the associated ring name for the current buffer."
+  (gs-fun-lookup-buffer-config-name (gs-fun-get-current-buffer-type)))
+
+(defun gs-fun-get-ring-foo ()
+  (interactive)
+  (message "get-ring %s type: %s" (gs-fun-get-ring-for-current-buffer)
+           (gs-fun-lookup-buffer-config-name (gs-fun-get-current-buffer-type))))
 
 (defun gs-fun-get-ring (name)
   "Return the ring with NAME."
