@@ -178,9 +178,9 @@ perspective on that repo. To add it to the action list do this.
 #+END_SRC
 
 
-** Buffers
+** Buffer Select Grids.
 
-The buffer-list code here has many facets.  It has grid-select on the
+The buffer code here has many facets.  It has grid-select on the
 front. In the back it has multiple sources, =buffer-list=, =perspective=,
 =projectile= and =projects=.  It also integrates with =Popper=.
 
@@ -199,8 +199,7 @@ buffers from the same lists.
 The buffer functions all keep the same history through grid-select's
  history mechanism.
 
-
-*** grid-select functions
+*** Grid-Select functions
 
 Grid-select is the front end to most of the buffer functionality.
 It is not all. It is in fact the smallest part.
@@ -212,8 +211,7 @@ error faces.
 The kill-buffers function is recursive and works nicely for deleting a few
 buffers at once.
 
-The backend for these just got refactored. Down to few interactive buffer
-functions.
+Here are the grid-select functions.
 
 **** gs-fun-select-buffer-config
 
@@ -239,7 +237,7 @@ Let gs-fun decide which buffer config to use based on the context.
 Completely modifiable, it chooses the configuration based on the type
 of buffer you are currently visiting.
 
-**** gs-fun-buffer-select
+**** gs-fun--select-buffer
 
 This is the next layer down. It takes a bunch of keywords if you want
 to do it that way.  It is no longer in use internally. It has been
@@ -251,6 +249,56 @@ access without using configurations.
 This is a recursive function that displays a grid with Warning and
 error faces.  It will continue to recurse until cancelled making it
 easy to kill multiple buffers.
+
+** Buffer Lists
+
+This system provides an easy way to get many different buffer lists
+from different sources easily. Read on for more information.
+
+Here are the functions you will want to use if making buffer lists
+is something you need.
+
+*** Useful buffer-list functions are:
+
+There are only two things of interest, getting a list of names or
+a list of buffers. Getting close to  the bottom of the stack is =gs-fun-buffers=.
+
+You can get the names and the buffers conveniently by configuration
+name, or by specifying all the keywords yourself.  The configuration
+is just a nice wrapper.
+
+Getting buffer names.
+- =gs-fun-buffer-names= Get the list of optionally filtered buffer names.
+- =gs-fun-buffer-names-with-config=  Get the list by giving a
+  select-buffer-configuration name.
+
+Getting buffers.
+- =gs-fun-buffers=   Get the list of buffers from the source, optionally filtered.
+- =gs-fun-buffers-with-config=  Get the list by giving a configuration name.
+
+Selecting buffer lists by configuration name in a grid-select.
+- =gs-fun-select-buffer-config=  A grid select of all the buffer select
+  configurations.
+
+** Buffer Rings.
+
+Buffer rings work with the select-buffer-configurations. They are simple
+a mirror of the the configurations realized in the form of  rings. Rings
+are not complicated. These are no exception.  They do require a bit
+of configuration in the form of hooks to be sure the rings are populated
+with the right data at the right time.
+
+*** Using the buffer rings
+
+There are only four functions here.   The first two take a configuration
+name, the second two decide automatically based on the current buffer
+being visited.
+
+- =:gs-fun-previous-ring-buffer=
+- =:gs-fun-next-ring-buffer=
+  
+- =:gs-fun-auto-previous-ring-buffer=
+- =:gs-fun-auto-next-ring-buffer=
 
 ** The buffer list backend
 
@@ -462,7 +510,7 @@ configurations. Like select-buffer, they can also be cycled through with
 an automatically selected name, or you can choose to cycle next and
 previous with an explicit name.
 
-The rings must be repopulated in certain situations, particularly if you
+The rings must be re-populated in certain situations, particularly if you
 are using perspectives, persp-topics, or projectile.
 
 The prinicple hook to add =gs-fun-make-rings= is =buffer-list-update-hook=.
@@ -474,54 +522,23 @@ using =persp-topics= you should add it to the
 
 Choose the hooks you need in order to use the buffer rings.
 #+begin_src emacs-lisp
-
 (add-hook 'buffer-list-update-hook 'gs-fun-make-buffer-rings)
 (add-hook 'persp-switch-hook 'gs-fun-make-buffer-rings)
 (add-hook 'persp-topics-post-create-hook 'gs-fun-make-buffer-rings)
 (add-hook 'projectile-after-switch-project 'gs-fun-make-buffer-rings)
-
 #+end_src
-
-*** Using the buffer rings
-
-There are only four functions here.   The first two take a configuration
-name, the second two decide automatically based on the current buffer
-being visited.
-
-- =:gs-fun-previous-ring-buffer=
-- =:gs-fun-next-ring-buffer=
-- =:gs-fun-auto-previous-ring-buffer=
-- =:gs-fun-auto-next-ring-buffer=
-
-** Useful buffer-list functions are:
-
-There are only two things of interest, getting a list of names or
-a list of buffers. At the bottom of the stack is =gs-fun-buffers=.
-
-You can get the names and the buffers conveniently by configuration
-name, or by specifying all the keywords yourself.  The configuration
-is just a nice wrapper.
-
-Getting buffer names.
-- =gs-fun-buffer-names= Get the list of optionally filtered buffer names.
-- =gs-fun-buffer-names-with-config=  Get the list by giving a
-  select-buffer-configuration name.
-
-Getting buffers.
-- =gs-fun-buffers=   Get the list of buffers from the source, optionally filtered.
-- =gs-fun-buffers-with-config=  Get the list by giving a configuration name.
-
-Selecting buffer lists by configuration name in a grid-select.
-- =gs-fun-select-buffer-config=  A grid select of all the buffer select
-  configurations.
 
 ** Screenshots and Screen captures.
 
 *** Screen capture is not currently working for me.
 
-I don't know what the problem is. The exact same command in a terminal
-works perfectly. =start-process= is somehow different. The output buffer
-looks fine. But the video it creates is just pixel junk.
+I believe the problem was that my poor little ARM machine was
+over-whelmed.  ffmpeg, when it works pegs all 8 cores of my CPU
+at 100%.
+
+The exact same command in a terminal works perfectly. =start-process=
+is somehow different. The output buffer looks fine. But the video it
+creates is just pixel junk.
 
 There is a =kill= button for an ffmpeg capture if you start it in a terminal.
 

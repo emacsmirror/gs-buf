@@ -70,13 +70,28 @@
 ;; All of these functions use the buffer names and get the buffer from
 ;; the names as needed.
 ;;
-;;  - gs-fun-goto-buffer
-;;  - gs-fun-toggle-popper-buffers
-;;  - gs-fun-goto-to-buffer-no-popper-bufs
+;;  - gs-fun-select-buffer
+;;  - gs-fun-select-buffer-config
+;;  - gs-fun-auto-select-buffer
+;;  - gs-fun--select-buffer
+;;  - gs-fun-kill-buffers
+
+;;  - gs-fun-buffers
+;;  - gs-fun-buffers-with-config
+;;  - gs-fun-buffer-names
+;;  - gs-fun-buffer-names-with-config
+
+;;  - gs-fun-auto-next-ring-buffer
+;;  - gs-fun-auto-previous-ring-buffer
+;;  - gs-fun-next-ring-buffer
+;;  - gs-fun-previous-ring-buffer
+
 ;;  - gs-fun-windows
 ;;  - gs-fun-window-actions - the same as the gs-fun-windows function but
 ;;     uses grid-select-actions instead of a cond.
-;;  - gs-fun-repo-select-and-go  - Select from installed Rrepos that don't have topics.
+
+;;  - gs-fun-repo-select-and-go  - Select from installed Rrepos that don't have
+;;                           topics.
 ;;  - :rrepo-persp-this    - for the Rrepo-installed-mode keymap
 ;;
 ;;; Code:
@@ -103,8 +118,8 @@ list.")
   "Choose to use auto-select or not, in buffer selection.
 Does not apply to the Kill the selector.")
 
-(defvar gs-fun-default-buffer-action 'switch-to-buffer
-  "The default action for the `gs-fun-buffer-select' function.")
+(defvar gs-fun-default-buffer-action 'gs-fun-switch-to-buffer
+  "The default action for the `gs-fun-select-buffer' function.")
 
 (defvar gs-fun-buffer-actions '((Popper! . gs-fun-toggle-popper-buffer)
                           (Find! . gs-fun-find-file)
@@ -304,7 +319,7 @@ and a buffer configuration name for the value.
 
 This used for both auto-select and auto-next and previous.
 The current buffer is identified and the corresponding configuration
-name is used to populate the buffer-select grid or choose a buffer-ring.")
+name is used to populate the buffer select grid or choose a buffer-ring.")
 
 (defvar gs-fun-buffer-rings nil
   "An alist of actual buffer rings by name.
@@ -453,13 +468,13 @@ EMPTY-FACE and AUTO-SELECT"
                :auto-select (or auto-select gs-fun-buffer-auto-select)))
 
 ;; This is no longer used leaving in case someone wants it. See above.
-(cl-defun gs-fun-buffer-select (&key action action-list
-                               source popper-source
-                               buffer-type
-                               not-visible only-visible
-                               in-modes not-in-modes
-                               in-names not-in-names
-                               no-popper not-current)
+(cl-defun gs-fun--select-buffer (&key action action-list
+                                source popper-source
+                                buffer-type
+                                not-visible only-visible
+                                in-modes not-in-modes
+                                in-names not-in-names
+                                no-popper not-current)
   "Give a `grid-select' for the list of buffers asked for.
 ACTION is the action function to use for the buffers. ACTION-LIST is the
 action list to use. The default action is defined in
