@@ -68,7 +68,7 @@
 ;; faces that work well with Grid-Select
 ;;
 ;; All of these functions use the buffer names and get the buffer from
-;; the names as needed. Select buffer will ask for a configuration 
+;; the names as needed. Select buffer will ask for a configuration
 ;; from a selection when called interactively.
 ;;
 ;;  - gs-fun-select-buffer
@@ -167,7 +167,8 @@ and will call the functions given if chosen.")
 (defvar gs-fun-ffmpeg-capture-process nil
   "The process of the ffmpeg capture.
 This is so we can send it
-a 'Stop and delete it.")
+a Stop and delete it.")
+
 (defvar gs-fun-screenshot-dir "~/Documents/Pictures"
   "The default directory for screenshots.")
 
@@ -204,7 +205,7 @@ a 'Stop and delete it.")
 (defvar gs-fun-shell-modes '(eshell-mode shell-mode term-mode vterm-mode))
 (defvar gs-fun-special-modes '(message-mode special-mode backtrace-mode))
 
-(defvar gs-fun-repl-modes '(ielm-mode
+(defvar gs-fun-repl-modes '(inferior-emacs-lisp-mode
                       inferior-python-mode
                       cider-repl-mode
                       slime-mode
@@ -478,9 +479,9 @@ action list to use. The default action is defined in
 gs-fun-defaut-buffer-action SOURCE defaults to `gs-fun-buffer-source'. If
 POPPER-SOURCE is true, Popper will be queried with the the same SOURCE.
 
-See: `gs-fun-buffers' and `gs-fun-buffer-names' for a full explanation of the values
-for BUFFER-TYPE, NOT-VISIBLE, ONLY-VISIBLE and NO-POPPER. Possible types
-for BUFFER-TYPE are :file, :file-or-process, :dired, :file-or-dired,
+See: `gs-fun-buffers' and `gs-fun-buffer-names' for a full explanation of the
+values for BUFFER-TYPE, NOT-VISIBLE, ONLY-VISIBLE and NO-POPPER. Possible
+types for BUFFER-TYPE are :file, :file-or-process, :dired, :file-or-dired,
 :shell, :repl and :special.
 
 NOT-VISIBLE and NO-POPPER will further filter the list to remove visible
@@ -753,6 +754,13 @@ The default is to let Popper use it's settings for SOURCE it it's
 ;;--------------------------------------------------------------------
 ;; The buffer filters.
 ;;--------------------------------------------------------------------
+(defun gs-fun-buffer-mode (&optional buffer-or-name)
+  "Returns the major mode associated with a buffer.
+If BUFFER-OR-NAME is nil return current buffer's mode."
+  (buffer-local-value 'major-mode
+                      (if buffer-or-name
+                          (get-buffer buffer-or-name)
+                        (current-buffer))))
 
 (defun gs-fun-file-buffers (buffers)
   "Returns a list of BUFFERS visiting files."
@@ -767,13 +775,13 @@ The default is to let Popper use it's settings for SOURCE it it's
 
 (defun gs-fun-buffers-with-dired (buffers)
   "Return only those BUFFERS with `dired-mode'."
-  (cl-remove-if-not (lambda (b) (eq (buffer-mode b) 'dired-mode))
+  (cl-remove-if-not (lambda (b) (eq (gs-fun-buffer-mode b) 'dired-mode))
                     buffers))
 
 (defun gs-fun-buffers-with-file-or-dired (buffers)
   "Return only those BUFFERS with files or Dired."
   (cl-remove-if-not (lambda (b) (or (buffer-file-name b)
-                               (eq (buffer-mode b) 'dired-mode)))
+                               (eq (gs-fun-buffer-mode b) 'dired-mode)))
                     buffers))
 
 (defun gs-fun-buffers-not-visible (buffers)
@@ -786,43 +794,44 @@ The default is to let Popper use it's settings for SOURCE it it's
   (cl-remove-if-not (lambda (b) (get-buffer-window b))
                     buffers))
 
+(defun gs-fun-find-buffer-mode (mode-list buffer)
+  "A predicate to test if a BUFFER's mode is in a MODE-LIST."
+  (cl-some (lambda (mode)
+             (eq (gs-fun-buffer-mode buffer) mode))
+           mode-list) )
+
 (defun gs-fun-buffers-with-mode-in-list (buffers mode-list)
   "Return only those BUFFERS with modes in MODE-LIST.
 MODE-LIST is a list of modes to compare against."
-  (cl-remove-if-not (lambda (b)
-                      (cl-some (lambda (x)
-                                 (eq (buffer-mode b) x))
-                               mode-list))
+  (cl-remove-if-not (apply-partially 'gs-fun-find-buffer-mode mode-list )
                     buffers))
 
 (defun gs-fun-buffers-without-mode-in-list (buffers mode-list)
   "Return only those BUFFERS with modes in MODE-LIST.
 MODE-LIST is a list of modes to compare against."
-  (cl-remove-if (lambda (b)
-                  (cl-some (lambda (x)
-                             (eq (buffer-mode b) x))
-                           mode-list))
-                buffers))
+  (cl-remove-if(apply-partially 'gs-fun-find-buffer-mode mode-list )
+               buffers))
 
-(defun gs-fun-name-has-match-in-list (name name-list)
+(defun gs-fun-name-has-match-in-list (name-list name)
   "Find if NAME has a regex match in NAME-LIST."
-  (length (seq-filter (lambda (r) (string-match r name))
-                      name-list)))
+  (< 0 (length
+        (seq-filter (lambda (r) (string-match r name))
+                    name-list))))
 
 (defun gs-fun-buffers-with-name-in-list (buffers name-list)
   "Return only those BUFFERS with modes in NAME-LIST.
 NAME-LIST is a list of names or regexes to compare against."
-  (cl-remove-if-not (lambda (b)
-                      (gs-fun-name-has-match-in-list
-                       b name-list))
+  (cl-remove-if-not (apply-partially
+                     #'gs-fun-name-has-match-in-list
+                     name-list)
                     buffers))
 
 (defun gs-fun-buffers-without-name-in-list (buffers name-list)
   "Return only those BUFFERS with modes in NAME-LIST.
 NAME-LIST is a list of names or regexes to compare against."
-  (cl-remove-if (lambda (b)
-                  (gs-fun-name-has-match-in-list
-                   b name-list))
+  (cl-remove-if (apply-partially
+                 #'gs-fun-name-has-match-in-list
+                 name-list)
                 buffers))
 
 (defun gs-fun-buffers-that-are-special (buffers)
@@ -962,11 +971,6 @@ Using the BUFFER-SELECT-CONFIG given, retrieve a list of buffer names."
 (defun gs-fun-get-ring-for-current-buffer ()
   "Find the associated ring name for the current buffer."
   (gs-fun-lookup-buffer-config-name (gs-fun-get-current-buffer-type)))
-
-(defun gs-fun-get-ring-foo ()
-  (interactive)
-  (message "get-ring %s type: %s" (gs-fun-get-ring-for-current-buffer)
-           (gs-fun-lookup-buffer-config-name (gs-fun-get-current-buffer-type))))
 
 (defun gs-fun-get-ring (name)
   "Return the ring with NAME."
