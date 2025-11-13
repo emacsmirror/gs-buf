@@ -1,182 +1,39 @@
+* Gs-Buf
 
-* Gs-Fun - Fun with Grid-Select.
+Grid-Select-buffers
 
-Having fun with useful and creative functions using =Grid-select=.
-
-This is a small set of functions using [[https://codeberg.org/ZeniesQis/grid-select.git][Grid-select]] to create and switch
-buffers, Popper buffers,  splitting windows,... It keeps changing and
-functions and features move on to better homes. 
+A very flexible and configurable system for listing, cycling and selecting
+buffers from configurable sources and filters, using grid-select and rings.
 
 ** Introduction
 
-I had just finished, or so I thought,  [[https://codeberg.org/ZeniesQis/select-grid.git][grid-select]] and I wanted to use it. I already used it in
-my freshly minted [[https://codeberg.org/ZeniesQis/persp-topics.git][persp-topics]] project, so my mind was all about streamlining
-my perspectives and buffers.
+This started as fun experiments with grid select. Grid select turned
+out to be a nice way of managing buffers. But I kept wanting more.
 
-This project seems to be a place of experimentation, already 2 functions
-have disappeared to be integrated elsewhere.  The =Persp-switch= functions
-found a new home in the =persp-topics= package.  The history / most recent
-select code made it's way into grid select and it's just there to use by
-anyone.
+The buffer listing backend has grown to include the features of a system
+I wrote many years ago on top of =bs.el=. There are many ways to filter
+the buffer lists, and they can come from different sources. There are
+sources for =perspective=, =Project= and =Projectile=.
 
-I'm starting to use Popper, so I thought a simpler, more minimized
-buffer selection system would be nice.
+=Popper=  isn't exactly a source, it shares the same sources, but it
+is a distinct group of buffers. =Popper= is integrated here if you have
+a need for that.
 
-I also played around with some face definitions to make them look nice.
-All of which made their way to grid-select.
+Similarly to =bs.el= there are configurations which can control the lists
+generated. The buffer rings are a mirror of the configurations realized
+as rings.   Both lists and rings can be chosen by name, and there is
+also a mechanism to auto-select them based on the buffer you are
+currently visiting.
 
-This seems to be growing still. I keep finding new things to try or to add.
-I've also found inspiration in these experiments, I like the way this little
-project enables discovery.
+** Using GS-buf
 
-To use gs-fun put it into your load-path and require it.
+To use =gs-buf= put it into your load-path and require it.
+
+See below for the additional configuration needed to use the rings.
 
 #+begin_src emacs-lisp
-(require 'gs-fun)
+(require 'gs-buf)
 #+end_src
-
-** Grid-select
-
-The primary goal is to create grid-select functions to do various things.
-So there are those, but there are also a lot of infrastructure functions
-that are useful on their own.  The buffer-list functions are quite nice
-as are the screenshot and screen capture functions.
-
-** Font Faces
-
-All the font faces that were here have migrated over to grid-select.
-Gs-fun uses the faces provided there now.
-
-There are only 2 sets being used. One for the buffer functions and one
-for the =gs-fun-kill-buffer= function.
-
-The screenshots and windows grids use the large grid-select default
-faces.
-
-The following settings are provided by default.
-
-#+begin_src emacs-lisp
-(setq gs-fun-buffer-name-column-size 20)
-
-(setq gs-fun-goto-buffer-grid-face 'grid-select-grid-face1)
-(setq gs-fun-goto-buffer-current-face 'grid-select-current-face1)
-(setq gs-fun-goto-buffer-empty-face 'grid-select-empty-face1)
-
-(setq gs-fun-danger-grid-face 'grid-select-grid-warning-face)
-(setq gs-fun-danger-current-face 'grid-select-current-warning-face)
-(setq gs-fun-danger-empty-face 'grid-select-empty-warning-face)
-#+end_src
-
-** Actions.
-
-The buffer select grids have a few actions defined. These are set in the
-variable =gs-fun-buffer-actions=.   Popper buffer select uses the variable
-=gs-fun-popper-actions=.
-
-- Popper!    Go to  a select grid of popper buffers.
-- Find!        An interactive =find-file=.
-- Kill!          Go to select grid where selections are killed
-- Consult!  Open =consult-buffer=.   
-
-The popper buffer goto has Bury-all! and Open-all! actions.
-
-#+begin_src emacs-lisp
-(setq gs-fun-buffer-actions '((Popper! . gs-fun-toggle-popper-buffers)
-                                                  (Find! .  gs-fun-find-file)
-                                                  (Consult! . consult-buffer)
-                                                  (Kill! . gs-fun-kill-buffers)))
-
-(setq gs-fun-popper-actions
-                           '((Bury-all! . popper--bury-all)
-                              (Open-all! . popper-open-all)))
-#+end_src
-
-** Auto-select for buffers
-
-Auto-select can be turned on or off with =gs-fun-buffer-auto-select=.
-This does *not apply* to to the =kill-buffers= selector.
-
-#+begin_src emacs-lisp
-(setq gs-fun-buffer-auto-select t)
-#+end_src
-
-** +Four+, +Five+, +Six,+ +Five+, +Four+ More, Functions, ...
-
-These keep growing and shrinking. This is the spawning place for new functionalities
-and packages.  Much of which is growing around using grid-select.
-
-*** Window functions
-
-There is only one so far, its been a great tester and development driver.
-
-**** gs-fun-windows
-
-Early in the development of =grid-select= I woke up with this idea in my
-head. Of course I have C-x 0, C-x 1, C-x 2, and C-x 3 memorized, but a
-grid-select could be cool for that. This function does that. It has
-balance, split-right, split-below, delete, and delete-all-others. It's
-actually pretty nice. The code was super simple. Just a list of words
-and a cond statement.
-
-The cond is long gone, and the features are keeping pace with
-grid-select.
-
-This now has =auto-select= turned on and each selection has a unique
-capitol letter making it a one keystroke grid select.
-
-I have also added the four directions of =wind-move= with names
-with an =!=. Filtering with =!= turns it into a movement grid.
-
-This now also uses the grid-select option of =:continue=.  This causes
-grid-select to recurse as long as it has an action to do until cancelled.
-If a choice without an action is made, it stops and returns the choice.
-
-*** Rrepo integration.
-
-There are a couple of Rrepo related functions now. These are both very
-convenient.
-
-**** gs-fun-rrepo-persp-this
-
-If you have [[https://codeberg.org/ZeniesQis/rrepo.git][Rrepo]], there is a function here that can be mapped to your
-Rrepo-mode-map. =gs-fun-rrepo-persp-this= will search topics by
-their directory to find a match for it's current repo. If it finds one,
-
-rrepo will use that Topic. If it doesn't find a matching topic it uses
-the Quick topic path using the repo's install-id and path so all you
-need to do is choose a spawn template.
-
-Heres a =general-define-key= to add it to your rrepo keymap.
-
-#+begin_src emacs-lisp
-  (general-define-key
-    :keymaps 'rrepo-installed-mode-map
-            "p"  'gs-fun-rrepo-persp-this)
-#+end_src
-
-**** gs-fun-repo-select-and-go
-
-There is already a way to create a perspective from within the
-=Rrepo-installed-mode=. Now there is a way to select them by name from the
-Topics menu.
-
-This function provides a grid select for any repos that do not have a
-perspective already or a topic defined for them. This makes it super
-easy to create a new perpective from a repo that doesn't need a topic or
-doesn't have one yet.
-
-The =gs-fun-repo-select-and-go= function is a good candidate for the
-=persp-topics-action-list= It provides a list of known installed
-repositories managed by Rrepo that do not have topics defined for them.
-When selected they take the quick-topic path and create a new
-perspective on that repo. To add it to the action list do this.
-
-#+begin_src emacs-lisp
-(setq persp-topics-action-list
-      (append persp-topics-action-list
-              '(Repos! . gs-fun-repo-select-and-go)))
-#+END_SRC
-
 
 ** Buffer Select Grids.
 
@@ -188,32 +45,26 @@ The buffer lists can be filtered in various ways making it easy to
 create lists tailored to your needs.
 
 To further, that, and to help with the growing list of keyword options
-there are buffer-select-configurations which can be invoked by name.
-There are functions to automatically choose a configuration based on
-context.
+there are =buffer-select-configurations= which can be invoked by name.
+There is also a =gs-buf-auto-select= function  to automatically choose a
+configuration based on context.
 
-Finally, there are buffer rings. These mirror the buffer the
-select-configurations and provide an alternative way of selecting
-buffers from the same lists.
+Finally, there are buffer rings. These mirror the
+=gs-buf-buffer-select-configurations= and provide an alternative way of
+selecting buffers from the same lists.
 
 The buffer functions all keep the same history through grid-select's
- history mechanism.
+history mechanism.
 
 *** Grid-Select functions
 
 Grid-select is the front end to most of the buffer functionality.
-It is not all. It is in fact the smallest part.
-
-There are two face sets, one for the goto buffers and one for danger actions
-like kill buffers.  Those faces were quickly made using the warning and
-error faces.
+It is not all. It is in fact the smallest part, but the only visual part.
 
 The kill-buffers function is recursive and works nicely for deleting a few
 buffers at once.
 
-Here are the grid-select functions.
-
-**** gs-fun-select-buffer
+**** gs-buf-select
 
 This is the top-level way to get a grid-select of buffer-names. It takes
 a configuration name, and off it goes.  Called interactively it
@@ -223,20 +74,20 @@ Possible names in the default configurations are; all, popper, files,
 files-or-processes, dired, files-or-dired, shells, repls,
 shells-or-repls, and special.
 
-**** gs-fun-auto-select-buffer
+**** gs-buf-auto-select
 
-Let gs-fun decide which buffer config to use based on the context.
+Let gs-buf decide which buffer config to use based on the context.
 Completely modifiable, it chooses the configuration based on the type
 of buffer you are currently visiting.
 
-**** gs-fun--select-buffer
+**** gs-buf--select
 
 This is the next layer down. It takes a bunch of keywords if you want
 to do it that way.  It is no longer in use internally. It has been
-superceded by =gs-fun-select-buffer=.  But it does give direct
+superceded by =gs-buf-select=.  But it does give direct
 access without using configurations.
 
-**** gs-fun-kill-buffers
+**** gs-buf-kill
 
 This is a recursive function that displays a grid with Warning and
 error faces.  It will continue to recurse until cancelled making it
@@ -245,7 +96,7 @@ easy to kill multiple buffers.
 ** Buffer Lists
 
 This system provides an easy way to get many different buffer lists
-from different sources easily. Read on for more information.
+from different sources easily. 
 
 Here are the functions you will want to use if making buffer lists
 is something you need.
@@ -253,29 +104,26 @@ is something you need.
 *** Useful buffer-list functions are:
 
 There are only two things of interest, getting a list of names or
-a list of buffers. Getting close to  the bottom of the stack is =gs-fun-buffers=.
+a list of buffers. Getting close to  the bottom of the stack is =gs-buf-buffers=.
 
 You can get the names and the buffers conveniently by configuration
 name, or by specifying all the keywords yourself.  The configuration
-is just a nice wrapper.
+is just a nice wrapper. =gs-buf-buffer-names= is mostly a pass-through
+to =gs-buf-buffers=, it doesn't do much, just a map of =buffer-name=.
 
 Getting buffer names.
-- =gs-fun-buffer-names= Get the list of optionally filtered buffer names.
-- =gs-fun-buffer-names-with-config=  Get the list by giving a
+- =gs-buf-buffer-names= Get the list of optionally filtered buffer names.
+- =gs-buf-buffer-names-with-config=  Get the list by giving a
   select-buffer-configuration name.
 
 Getting buffers.
-- =gs-fun-buffers=   Get the list of buffers from the source, optionally filtered.
-- =gs-fun-buffers-with-config=  Get the list by giving a configuration name.
-
-Selecting buffer lists by configuration name in a grid-select.
-- =gs-fun-select-buffer-config=  A grid select of all the buffer select
-  configurations.
+- =gs-buf-buffers=   Get the list of buffers from the source, optionally filtered.
+- =gs-buf-buffers-with-config=  Get the list by giving a configuration name.
 
 ** Buffer Rings.
 
-Buffer rings work with the select-buffer-configurations. They are simply
-a mirror of the the configurations realized in the form of  rings. Rings
+Buffer rings work with the =gs-buf-buffer-select-configurations=. They are
+simply a mirror of the the configurations realized in the form of  rings. Rings
 are not complicated. These are no exception.  They do require a bit
 of configuration in the form of hooks to be sure the rings are populated
 with the right data at the right time.
@@ -286,32 +134,101 @@ There are only four functions here.   The first two take a configuration
 name, the second two decide automatically based on the current buffer
 being visited.  So if you are visiting a file, you get a ring of file buffers.
 
-- =:gs-fun-previous-ring-buffer=
-- =:gs-fun-next-ring-buffer=
+- =:gs-buf-previous-ring-buffer=
+- =:gs-buf-next-ring-buffer=
   
-- =:gs-fun-auto-previous-ring-buffer=
-- =:gs-fun-auto-next-ring-buffer=
+- =:gs-buf-auto-previous-ring-buffer=
+- =:gs-buf-auto-next-ring-buffer=
+
+** A few settings
+
+The settings here are mostly to change  the way the grid-select looks
+and behaves. Faces change it's look, =auto-select= can make selections
+faster.  The =:action= tells grid-select what to do with the buffer you've
+chosen, and =:action-list= adds action items to the select grid which
+makes it easy to do other things like kill a few buffers or find a file.
+
+*** Font Faces
+
+These are just some of the faces defined by =grid-select=. Change them
+as you wish.  All buffer selects use the same faces.  The =kill= select
+uses a warning face, so it is unmistakeable.
+
+There are only 2 sets being used. One for the buffer functions and one
+for the =gs-buf-kill= function.
+
+The following settings are provided by default.
+
+#+begin_src emacs-lisp
+(setq gs-buf-buffer-name-column-size 20)
+
+(setq gs-buf-goto-buffer-grid-face 'grid-select-grid-face1)
+(setq gs-buf-goto-buffer-current-face 'grid-select-current-face1)
+(setq gs-buf-goto-buffer-empty-face 'grid-select-empty-face1)
+
+(setq gs-buf-danger-grid-face 'grid-select-grid-warning-face)
+(setq gs-buf-danger-current-face 'grid-select-current-warning-face)
+(setq gs-buf-danger-empty-face 'grid-select-empty-warning-face)
+#+end_src
+
+*** Actions.
+
+The buffer select grids have a few actions defined. These are set in the
+variable =gs-buf-buffer-actions=.   Popper buffer select uses the variable
+=gs-buf-popper-actions=.  Not all configurations have actions. Only the
+=all= and =popper= configurations specify the =:action-list=.  This makes
+selection faster, sometimes instant,  for the other, smaller lists.
+
+- Popper!    Go to  a select grid of popper buffers.
+- Find!        An interactive =find-file=.
+- Kill!          Go to select grid where selections are killed
+- Consult!  Open =consult-buffer=.   
+
+The popper buffer select has different actions, which include
+Bury-all! and Open-all! actions.  The default popper configuration
+also uses toggle rather than open-latest, so it is easy to turn any
+of them on or off.
+
+#+begin_src emacs-lisp
+(setq gs-buf-buffer-actions '((Popper! . gs-buf-toggle-popper-buffers)
+                                                  (Find! .  gs-buf-find-file)
+                                                  (Consult! . consult-buffer)
+                                                  (Kill! . gs-buf-kill-buffers)))
+
+(setq gs-buf-popper-actions
+                           '((Bury-all! . popper--bury-all)
+                              (Open-all! . popper-open-all)))
+#+end_src
+
+*** Auto-select for buffers
+
+Auto-select can be turned on or off with =gs-buf-buffer-auto-select=.
+This does *not apply* to to the =kill= selector.
+
+#+begin_src emacs-lisp
+(setq gs-buf-auto-select t)
+#+end_src
 
 ** The buffer list backend
 
 This has continued to evolve and has reached a very flexible state.
-The central functions, =gs-fun-buffer-names= and =gs-fun-buffers= have
+The central functions, =gs-buf-buffer-names= and =gs-buf-buffers= have
 become keyword functions and support numerous options for
-filtering.  Buffer names is just a pass through to =gs-fun-buffers=.
+filtering.  Buffer names is just a pass through to =gs-buf-buffers=.
 
 *** Sources
-The variable =gs-fun-buffer-source= can be set to =:perspective=, =projectile=,
+The variable =gs-buf-buffer-source= can be set to =:perspective=, =projectile=,
 and =:project=.  Additionally there is =:all= which is the same as nil.
 
 **** The keywords
 
 There are two keywords having to do with the source of the buffer-list.
-Source is the what =Popper= calls groups.  The =gs-fun-buffer-source=
+Source is the what =Popper= calls groups.  The =gs-buf-buffer-source=
 decides the source for both popper and non-popper-buffers.
 This is only for obtaining the buffer list, nothing else.
 
 Popper can be configured differently but i wouldn't advise it.
-Set the =popper-group-function= to match the =gs-fun-buffer-source=.
+Set the =popper-group-function= to match the =gs-buf-buffer-source=.
 The source in this case is only to generate buffer lists. 
 
 Popper-source of true simply say to get the buffers from popper.
@@ -321,7 +238,7 @@ using the corresponding popper group function.
 
 - =:source=    Sets the source of the buffer list.
 - =:popper-source=   Ask popper for it's buffers using the same source.
-
+  
 *** Buffer-type
 
 The buffer type keyword is essentially a variety of different buffer
@@ -333,12 +250,12 @@ one of the following.
 - =:dired= will return buffers with `dired-mode'.
 - =:file-or-dired= will return only buffers with files or Dired.
 - =:shell= will return buffers with a `shell-mode' as defined in the
-variable =`gs-fun-shell-modes'.=
+variable =`gs-buf-shell-modes'.=
 - =:repl= will return buffers with a repl-mode as defined in the
-variable =`gs-fun-repl-modes'=.
+variable =`gs-buf-repl-modes'=.
 - =:shell-or-repl= will return both shell and repl buffers as above.
 - =:special= will return buffers which match the modes listed in
-=`gs-fun-special-modes-list'=. The default is =`message-mode'=, =`special-mode'=
+=`gs-buf-special-modes-list'=. The default is =`message-mode'=, =`special-mode'=
 and =`backtrace-mode'=. This should include the compile-log and warnings
 as they use the `special-mode'.
 
@@ -347,15 +264,15 @@ as they use the `special-mode'.
 There are three variables which have bearing on the above buffer-types 
 which can be set as you wish.
 
-- =gs-fun-shell-modes=  The modes which should be filtered as =:shell=
-- =gs-fun-repl-modes=  The modes which should be filtered as =:repl=
-- =gs-fun-special-modes=  The modes which should be filtered as =:special=
+- =gs-buf-shell-modes=  The modes which should be filtered as =:shell=
+- =gs-buf-repl-modes=  The modes which should be filtered as =:repl=
+- =gs-buf-special-modes=  The modes which should be filtered as =:special=
 
 *** filters.
 
 There are filters which can be applied after the initial list has been
 defined. These appear as individual keywords.
-The in-modes and not-in-modes filtering work exactly like the filtering
+The =:in-modes= and =:not-in-modes= filtering work exactly like the filtering
 for =:special=, =:shell=,  and =:repl=.
 
 - =:in-modes=    is a list of modes to filter by.
@@ -371,49 +288,49 @@ These are all boolean values.  Set them to t as desired.
 
 ** Buffer select configurations
 
-There is now a variable =gs-fun-buffer-select-configurations=. A buffer
-select configuration is simply an alist with the keywords needed and
-their values. In addition, they have 2 additional keywords. =:action= and
-=:action-list= to give to the grid-select.
+The variable =gs-buf-buffer-select-configurations= is alist of the above
+parameters to facilitate easily managed buffer lists.  They have in
+addition =:action= and =:action-list= for the =grid-select= This allows for
+a completely functional buffer grid-select to be created from a configuration.
+
+Below, notice the function =gs-buf-switch-to-buffer=, this differs from
+the usual =switch-to-buffer= in that if the selected buffer is visible it
+will switch to the window rather than bring the buffer to the current
+window.  Any =:action= can be used as you wish.
 
 Here are some of the defaults:
 
 #+begin_src emacs-lisp
 ((:name . special)
- (:action . gs-fun-switch-to-buffer)
+ (:action . gs-buf-switch-to-buffer)
  (:popper-source . t)
  (:buffer-type . :special)
  (:not-current . t))
 
 ((:name . popper)
- (:action . gs-fun-popper-toggle)
- (:action-list . gs-fun-popper-actions)
+ (:action . gs-buf-popper-toggle)
+ (:action-list . gs-buf-popper-actions)
  (:popper-source . t))
 
 ;; non-popper
 
 ((:name . files)
- (:action . gs-fun-switch-to-buffer)
+ (:action . gs-buf-switch-to-buffer)
  (:buffer-type . :file)
  (:no-popper . t)
  (:not-current . t))
 
 ((:name . dired)
- (:action . gs-fun-switch-to-buffer)
+ (:action . gs-buf-switch-to-buffer)
  (:buffer-type . :dired)
  (:no-popper . t)
  (:not-current . t))
 
-;; The usual give everything lists.
-
-((:name . popper)
- (:action . gs-fun-popper-toggle)
- (:action-list . gs-fun-popper-actions)
- (:popper-source . t))
+;; The usual give everything list.
 
 ((:name . all)
-  (:action . gs-fun-switch-to-buffer)
-  (:action-list . gs-fun-buffer-actions)
+  (:action . gs-buf-switch-to-buffer)
+  (:action-list . gs-buf-buffer-actions)
   (:no-popper . t))
 
 #+end_src
@@ -421,25 +338,25 @@ Here are some of the defaults:
 *** Using the buffer-select-configurations
 
 The configurations can be used directly by name by calling the
-function =gs-fun-select-buffer=.  This will present a grid-select of
+function =gs-buf-select=.  This will present a grid-select of
 buffers as always, with which ever configuration you choose.
 
-When called interactively =gs-fun-select-buffer= will present a grid
-select of the =select-buffer-configurations= to choose from.
+When called interactively =gs-buf-select= will present a grid
+select of the =buffer-select-configurations= to choose from.
 
 #+begin-src emacs-lisp
-(gs-fun-select-buffer 'all)
+(gs-buf-select-buffer 'all)
 
-(gs-fun-select-buffer 'files)
+(gs-buf-select-buffer 'files)
 #+end_src
 
 *** Automatically within a context.
 
-There is another function =gs-fun-auto-select-buffer=. This function takes
+There is another function =gs-buf-auto-select=. This function takes
 no arguments and will decide which configuration to use based on your
 current buffer.  To do this, it uses yet another list.
-=gs-fun-buffer-to-configuration-map=.  The type of your buffer is decided
-using the same filter functions used to decide which buffers to list  above.
+=gs-buf-buffer-to-configuration-map=.  The type of your buffer is decided
+using the same filter functions used to decide which buffers to list above.
 It sorts your current buffer into one of the following.
 
 - =:file=  - visiting a file.
@@ -451,10 +368,10 @@ It sorts your current buffer into one of the following.
 
 The job of the map is to say which buffer configuration to use for each
 of these types of buffer.  So if you are visiting a file you can simply
-ask for the auto-select and get only buffers with files in them for instance.
+ask for the auto-select and get a selection of only buffers with files in them.
 
 The mapping can be set by changing the
-=gs-fun-buffer-to-configuration-map= to be whatever you like.
+=gs-buf-buffer-to-configuration-map= to be whatever you like.
 
 Here is the =buffer-to-configuration-map=
 
@@ -467,39 +384,39 @@ Here is the =buffer-to-configuration-map=
     (:special . special))
 #+end_src
 
-To use this mechanism there is only one function.
+To use this mechanism there is both a grid select and ring next and previous.
 
 #+begin_src emacs-lisp
-(gs-fun-auto-select-buffer)
+(gs-buf-auto-select)
+
+(gs-buf-ring-next-auto)
+(gs-buf-ring-previous-auto)
 #+end_src
 
-This function can be extremely fast.  If you are editing 2 files, the
-list will have only one item in it, and it will automatically select if
-you have auto-select turned on. Additionally if both buffers are
-visible, the function =gs-fun-switch-to-buffer= will move to the other
-window rather than bringing the buffer to the current window.
+This can be a  very fast way to switch between buffers or windows
+if using =gs-fun-switch-to-buffer=.
 You can always change that behavior by using =switch-to-buffer= as
 the =:action= instead.  In any case, selecting a different buffer can
-often be two keystrokes.
+often be two keystrokes or less.
 
-** Buffer rings
+** Buffer ring configuration
 
 There are now also buffer rings.  These are driven by the
-=gs-fun-buffer-select-configurations=. Some settings within the
+=gs-buf-buffer-select-configurations=. Some settings within the
 configurations are ignored as they make no sense in the context of
 a ring. Rings ignore =:no-current=, =:only-visible= and =:not-visible=.
 
-There is a function, =gs-fun-make-buffer-rings= which will populate
-=gs-fun-buffer-rings= with the current selection of buffers based on
+There is a function, =gs-buf-make-buffer-rings= which will populate
+=gs-buf-buffer-rings= with the current selection of buffers based on
 sources. The names of the rings are the same as the names of the
 configurations. Like select-buffer, they can also be cycled through with
 an automatically selected name, or you can choose to cycle next and
 previous with an explicit name.
 
 The rings must be re-populated in certain situations, particularly if you
-are using perspectives, persp-topics, or projectile.
+are using =perspective=, =persp-topics=, or =projectile=.
 
-The prinicple hook to add =gs-fun-make-rings= is =buffer-list-update-hook=.
+The principle hook to add =gs-buf-make-rings= is =buffer-list-update-hook=.
 That will take care of most situations. If you are using =perspectives=
 then it should also be added to the =persp-switch-hook=, and if you are
 using =persp-topics= you should add it to the
@@ -508,97 +425,21 @@ using =persp-topics= you should add it to the
 
 Choose the hooks you need in order to use the buffer rings.
 #+begin_src emacs-lisp
-(add-hook 'buffer-list-update-hook 'gs-fun-make-buffer-rings)
-(add-hook 'persp-switch-hook 'gs-fun-make-buffer-rings)
-(add-hook 'persp-topics-post-create-hook 'gs-fun-make-buffer-rings)
-(add-hook 'projectile-after-switch-project 'gs-fun-make-buffer-rings)
+(add-hook 'buffer-list-update-hook 'gs-buf-make-buffer-rings)
+(add-hook 'persp-switch-hook 'gs-buf-make-buffer-rings)
+(add-hook 'persp-topics-post-create-hook 'gs-buf-make-buffer-rings)
+(add-hook 'projectile-after-switch-project 'gs-buf-make-buffer-rings)
 #+end_src
 
-** Screenshots and Screen captures.
-
-*** Screen capture is not currently working for me.
-
-I believe the problem was that my poor little ARM machine was
-over-whelmed.  ffmpeg, when it works pegs all 8 cores of my CPU
-at 100%.
-
-The exact same command in a terminal works perfectly. =start-process=
-is somehow different. The output buffer looks fine. But the video it
-creates is just pixel junk.
-
-There is a =kill= button for an ffmpeg capture if you start it in a terminal.
-
-I use the following script to start a capture.
-
-#+begin_src shell
-sleep 10; ffmpeg -video_size 1920x1080 -framerate 25 -f x11grab -i :0.0+0,0 ~/Documents/Pictures/$1 
-#+end_src
-
-
-*** Screen shots and stop capture.
-
-Screenshots work great.
-
-Ironically I really needed some easy way to take screenshots and screen
-capture video to show =Grid-select=, =GS-fun=, and =Persp-topics= clearly. A
-picture just doesn't do it. I found [[https://code.tecosaur.net/tec/screenshot.el][Tecosaur's screenshot.el]] and there
-is a package for org =org-attach-screenshot=, I also found [[https://github.com/dakra/scrot.el][dakra's
-scrot.el]] But not much else.
-
-This code uses =ffmpeg=, =import= from image-magick, =scrot= and =wmctrl=
-to get a list of active windows.  All functions ensure the executables
-can be found.
-
-I made two ways to take screenshots. =Image magick= or =scrot=. There is
-=gs-fun-default-screenshot-fn= that can be set to the image magick
-function or the scrot function. That is the function that =lazy-scrot=
-will use.
- 
-So here are some functions and a grid-select for them. All you really
-need is =gs-fun-scr-capt-tot=. You can change the delay before start, do a
-full screen video capture, and you can take a screenshot of a selected
-window or fullscreen.
-
-Most of the funtions are interactive, and if called from lisp also
-present prompts as needed.
-
-**** gs-fun-scr-capt-tot
-
-And friends.
-
-This has a number of interactive functions which were created
-on the path to getting a =grid-select= to do captures and screenshots.
-So here are most of them.
-
-- =gs-fun-scr-capt-tot=                 A grid select for screen video captures and shots.
-- =gs-fun-ffmpeg-capture=          Video capture with =ffmpeg=
-- =gs-fun-ffmpeg-stop=               Stop the video capture.
-- =gs-fun-image-magick-scrot=  Take screen-shots with =image-magick=.
-- =gs-fun-scrot-scrot=                  Take screen-shots with =scrot=.
-- =gs-fun-ffmpeg-trim-end=        Trim the end of a video file by X seconds.
-
-Some functions for convenience
-
-- =gs-fun-lazy-scrot=       Just an easy, take all the defaults, dont ask much.
-- =gs-fun-lazy-fs=            Fullscreen
-- =gs-fun-lazy-select=     Select a window.
-- =gs-fun-dired-capts=    Dired on the default captures directory.
-- =gs-fun-dired-scrots=   Dired on the default scrots directory.
-- =gs-fun-set-capture-delay=
-- =gs-fun-set-screenshot-delay=
-  
-- =gs-fun-select-window-title=  Just for selecting a title to give to image-magick.
-  
 ** Summary
 
- This has been a great experimental platform to test and drive
- development of =grid-select=. It's been rewritten a few times and it
- keeps getting simpler and better. Now I'm on the lookout for more
- places to use grid-select with buffers and perspectives.
+I didn't expect to like using grid-select this much, or that I would
+write such an extensive buffer-list backend for it. The ability to
+create custom buffer lists depending on workflow needs and usage
+is really fantatistic.
 
-The code is super simple and I can see that the possibilities are
-sort of endless. I hope these serve as good examples and others
-find them as useful as I do.
- 
+This system is really nice to use, and the choice of using a grid or
+cycling a ring means that it can incorporate into any workflow.
+
  Enjoy.
  Zenie.
