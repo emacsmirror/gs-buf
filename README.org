@@ -399,7 +399,46 @@ You can always change that behavior by using =switch-to-buffer= as
 the =:action= instead.  In any case, selecting a different buffer can
 often be two keystrokes or less.
 
-** Buffer ring configuration
+*** Custom buffer types
+
+It would be rather limiting to only have those six buffer types. It is
+possible to define a custom buffer type based on a
+=buffer-select-configuration=. These are a list of cons in the variable
+=gs-buf-buffer-types=. The key is the type name, and the value is the
+configuration which will identify it.
+
+Here is a configuration =org-files= and the new buffer-type for =:org-file=
+that uses it. It identifies buffers which contain a file and are using
+=org-mode=. Finally there is an append to
+=gs-buf-buffer-to-configuration-map= which tells the =gs-buf-auto-select=
+function to use the same configuration when visiting org files.
+
+Some configuration values, =:source= and =not-current= have no purpose
+for identifying a type, but do make a difference in the creation of
+buffer lists.
+
+#+begin_src emacs-lisp
+((:name . org-files)
+     (:action . gs-buf-switch-to-buffer)
+     (:buffer-type . :file)
+     (:in-modes . (org-mode))
+     (:no-popper . t)
+     (:not-current . t))
+
+(setq gs-buf-buffer-types
+  '((:org-file . org-files)))
+
+(setq gs-buf-buffer-to-configuration-map
+      (append '(:org-file . org-files)
+              gs-buf-buffer-to-configuratition-map))
+
+#+end_src
+
+When doing automatic buffer selects and rings, the custom buffer types
+will be tested before the less glamorous builtin buffer types. The
+custom buffer types will likely be a subset of one of those types.
+
+** BUFFER ring configuration
 
 There are now also buffer rings.  These are driven by the
 =gs-buf-buffer-select-configurations=. Some settings within the

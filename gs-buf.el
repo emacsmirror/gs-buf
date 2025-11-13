@@ -180,6 +180,13 @@ and will call the functions given if chosen.")
      (:buffer-type . :file-or-process)
      (:no-popper . t)
      (:not-current . t))
+
+    ((:name . org-files)
+     (:action . gs-buf-switch-to-buffer)
+     (:buffer-type . :file)
+     (:in-modes . (org-mode))
+     (:no-popper . t)
+     (:not-current . t))
     
     ((:name . all)
      (:action . gs-buf-switch-to-buffer)
@@ -221,7 +228,8 @@ For retrieval of the buffer list:
     (:dired . files-or-dired)
     (:repl . shells)
     (:shell . repls)
-    (:special . special))
+    (:special . special)
+    (:org-file . org-files))
   "A list to associate buffer-type to a buffer-configuration.
 the buffer-type keyword for a key
 and a buffer configuration name for the value.
@@ -229,6 +237,20 @@ and a buffer configuration name for the value.
 This used for both auto-select and auto-next and previous.
 The current buffer is identified and the corresponding configuration
 name is used to populate the buffer select grid or choose a buffer-ring.")
+
+(defvar gs-buf-buffer-types
+  '((:org-file . org-files))
+  "Define new types to identify the type of buffer you are visiting.
+The key is a unique keyword to use in `gs-buf-buffer-to-configuration-map'
+The value is a name in the `gs-buf-buffer-select-configurations' list.
+
+The key will be used to look up the proper configuration to automatically
+use in the `gs-buf-buffer-to-configuration-map'. The configuration name
+is used to test if a buffer is of that type. 
+
+The configurations listed here will be used when identifying the type
+of buffer you are visiting. They will be searched in order before looking
+for the basic buffer-types which are the most common match.")
 
 (defvar gs-buf-rings nil
   "An alist of actual buffer rings by name.
@@ -244,8 +266,7 @@ Perspectives add `persp-switch-hook', and if you use Persp-topics add
 `projectile-after-switch-project.' If you use Project I don't know what to
 use.")
 
-;;----------------------------------------------------------------
-;; Buffer interactive functions.
+;; interactive functions.
 ;;----------------------------------------------------------------
 
 ;;Thinking about buffer functions. Perspective has some like bringing a
@@ -261,14 +282,14 @@ associated buffer configuration and display a select grid with
 that configuration."
   (interactive)
   (gs-buf-select
-   (gs-buf-get-buffer-config-for-current-buffer)))
+   (gs-buf-get-select-config-for-current-buffer)))
 
 (defun gs-buf-select (name)
   "Create a `grid-select' using the buffer configuration with NAME."
   (interactive
    (list
-    (gs-buf-buffer-grid-select :items (gs-buf-get-buffer-config-names))))
-  (let-alist (gs-buf-get-buffer-config name)
+    (gs-buf-buffer-grid-select :items (gs-buf-get-select-config-names))))
+  (let-alist (gs-buf-get-select-config name)
     (gs-buf-buffer-grid-select
      :items (gs-buf-buffer-names
              :source .:source
@@ -295,22 +316,45 @@ that configuration."
 ;; Select Buffer configuration functions.
 ;;----------------------------------------------------------------
 
-(defun gs-buf-get-buffer-config-for-current-buffer ()
+(defun gs-buf-get-select-config-for-current-buffer ()
   "Find the associated buffer config name for the current buffer."
-  (gs-buf-get-buffer-config  (gs-buf-get-current-buffer-type)))
+  (gs-buf-get-select-config  (gs-buf-get-current-buffer-type)))
 
-(defun gs-buf-lookup-buffer-config-name (name)
+(defun gs-buf-lookup-list-config-name (name)
   "Return the buffer-select-configuration with NAME."
   (cdr (assoc name gs-buf-buffer-to-configuration-map)))
 
-(defun gs-buf-get-buffer-config (name)
+(defun gs-buf-get-select-config (name)
   "Return the buffer list configuration with NAME."
   (cdar (seq-filter (lambda (x) (eq (alist-get :name x) name))
                     gs-buf-buffer-select-configurations)))
 
-(defun gs-buf-get-current-buffer-type ()
-  "Determine the buffer type of the current buffer."
-  (let* ((buffer (current-buffer))
+(defun gs-buf-match-config-types (&optional buffer)
+  "Search the gs-fun-buffer-types for a match with a BUFFER.
+Returns the buffer type keyword if there is a match.
+Uses the current buffer if the buffer is not given.
+selects the first match found."
+  (let ((buffer (or buffer (current-buffer)) ))
+    
+    (car (map-filter
+          (lambda (_ config)
+            (gs-buf-is-buffer-a?
+             buffer
+             (gs-buf-get-select-config config)))
+          gs-buf-buffer-types))))
+
+(defun gs-buf-get-current-buffer-type (&optional buffer)
+  "Determine the buffer type of the current buffer.
+Uses current buffer if BUFFER not given."
+  (let ((buf-type (car (gs-buf-match-config-types buffer))))
+    (if buf-type
+        buf-type
+      (gs-buf-get-basic-buffer-type buffer))))
+
+(defun gs-buf-get-basic-buffer-type (&optional buffer)
+  "Determine the buffer type of the current buffer.
+Uses current buffer if BUFFER not given."
+  (let* ((buffer (or buffer (current-buffer)))
          (buf-list (list buffer)))
     (cond
      ((< 0 (length (gs-buf-file-buffers buf-list))) :file)
@@ -320,7 +364,7 @@ that configuration."
      ((< 0 (length (gs-buf-buffers-with-a-shell buf-list))) :shell)
      ((< 0 (length (gs-buf-buffers-with-a-repl buf-list))) :repl))))
 
-(defun gs-buf-get-buffer-config-names ()
+(defun gs-buf-get-select-config-names ()
   "Give a list of the buffer-configuration names."
   (mapcar (lambda (c) (alist-get :name c))
           gs-buf-buffer-select-configurations))
@@ -420,7 +464,7 @@ little world. So we recurse here."
                      :grid-face gs-buf-danger-grid-face
                      :current-face gs-buf-danger-current-face
                      :empty-face gs-buf-danger-empty-face)
-    (gs-buf-kill-buffers)))
+    (gs-buf-kill)))
 
 ;;---------------------------------------------------------------
 ;; Buffer lists from sources.
@@ -505,11 +549,12 @@ NO-POPPER will remove any popper buffers from the list."
               :not-current .:not-current
               :no-popper .:no-popper)))
 
-(cl-defun gs-buf-buffers (&key source popper-source buffer-type
-                         not-visible only-visible
-                         no-popper not-current
-                         in-modes not-in-modes
-                         in-names not-in-names)
+(cl-defun gs-buf-buffers (&key
+                          source popper-source buffer-type
+                          not-visible only-visible
+                          no-popper not-current
+                          in-modes not-in-modes
+                          in-names not-in-names)
   "Give a list of buffers from SOURCE.
 SOURCE will default to `gs-buf-buffer-source'. Filter the list accordingly.
 POPPER-SOURCE true, will query popper for its buffers using SOURCE.
@@ -542,16 +587,83 @@ NO-POPPER will filter out any popper buffers in the list.
 NOT-VISIBLE will filter out all visible buffers from the list.
 ONLY-VISIBLE will filter out all non-visible buffers from the list."
   
+  (let* ((buffers (if popper-source
+                      (gs-buf-popper-buffers-from-source source)
+                    (gs-buf-buffers-from-source source))))
+
+    (gs-buf-filter-buffers buffers
+                           :popper-source popper-source
+                           :buffer-type buffer-type
+                           :not-visible not-visible
+                           :only-visible only-visible
+                           :no-popper no-popper
+                           :not-current not-current
+                           :in-modes in-modes
+                           :in-modes not-in-modes
+                           :in-names in-names
+                           :not-in-names not-in-names)))
+
+(defun gs-buf-is-buffer-a? (buffer configuration)
+  "Filter a BUFFER WITH a CONFIGURATION to see if it matches.
+Wrapper function to `gs-buf-filter-buffers' to help identify
+the type of buffer we are visiting by filtering it.
+Returns t if buffer is a match for the configuration given."
+  (let-alist configuration
+    (< 0 (length
+          (gs-buf-filter-buffers (list buffer)
+                                 :popper-source .:popper-source
+                                 :buffer-type .:buffer-type
+                                 :not-visible .:not-visible
+                                 :only-visible .:only-visible
+                                 :no-popper .:no-popper
+                                 :not-current nil
+                                 :in-modes .:in-modes
+                                 :in-modes .:not-in-modes
+                                 :in-names .:in-names
+                                 :not-in-names .:tot-in-names)))))
+
+(cl-defun gs-buf-filter-buffers (buffers &key popper-source buffer-type
+                                         not-visible only-visible
+                                         no-popper not-current
+                                         in-modes not-in-modes
+                                         in-names not-in-names)
+  "Filter a list of BUFFERS.
+
+POPPER-SOURCE is used to insure that there is not a conflict
+between the source and the NO-POPPER option.
+BUFFER-TYPE can have one of several values:
+:file will return only buffers with files.
+:file-or-process will return buffers with files or processes.
+:dired will return buffers with `dired-mode'.
+:file-or-dired will return only buffers with files or Dired.
+:shell will return buffers with a `shell-mode' as defined in the
+variable `gs-buf-shell-modes'.
+:repl will return buffers with a repl-mode as defined in the
+variable `gs-buf-repl-modes'.
+:special will return buffers which match the modes listed in
+`gs-buf-special-modes-list'. The default is `message-mode', `special-mode'
+and `backtrace-mode'. This should include the compile-log and warnings
+as they use the `special-mode'.
+
+After the buffers have been filtered by one of the above, they
+can then also be subjected to further filtering.
+
+IN-MODES and NOT-IN-MODES should be a list of mode symbols.
+IN-NAMES and not NOT-IN-NAMES should be list of text names or regexes.
+Both of these filters happen just after the BUFFER-TYPE filters.
+
+NOT-CURRENT will eliminate the current buffer from the list.
+NO-POPPER will filter out any popper buffers in the list.
+NOT-VISIBLE will filter out all visible buffers from the list.
+ONLY-VISIBLE will filter out all non-visible buffers from the list."
+  
   (let* ((no-popper (or no-popper gs-buf-no-popper))
          (no-popper (if popper-source 0 no-popper))
          (no-popper (if (and no-popper
                              (not (numberp no-popper))) 1 0))
          (no-popper (cond ((< 0 no-popper ) t)
                           ((> 1 no-popper ) nil)))
-         (buffers (if popper-source
-                      (gs-buf-popper-buffers-from-source source)
-                    (gs-buf-buffers-from-source source)))
-         
+
          (filtered-buffers
           (cond
            ((eq :file buffer-type) (gs-buf-file-buffers  buffers))
@@ -747,6 +859,7 @@ MODE-LIST is a list of modes to compare against."
                              popper-buffer-list))
                   buffers)))
 
+;;----------------------------------------------------------------
 ;; Buffer helper functions.
 ;;----------------------------------------------------------------
 (defun gs-buf-find-file ()
@@ -849,10 +962,11 @@ Using the BUFFER-SELECT-CONFIG given, retrieve a list of buffer names."
 
 ;;---------------------------------------
 ;; ring helpers.
+;;---------------------------------------
 
 (defun gs-buf-get-ring-for-current-buffer ()
   "Find the associated ring name for the current buffer."
-  (gs-buf-lookup-buffer-config-name (gs-buf-get-current-buffer-type)))
+  (gs-buf-lookup-list-config-name (gs-buf-get-current-buffer-type)))
 
 (defun gs-buf-get-ring (name)
   "Return the ring with NAME."
@@ -868,7 +982,7 @@ This has the net effect of cycling through the popper buffers."
   "Get the action function for next and previous for a RING-NAME.
 If the ring's configuration uses popper we use `gs-buf-popper-next-prev'.
 If it is not popper we use switch to buffer."
-  (if (alist-get :popper-source (gs-buf-get-buffer-config  ring-name))
+  (if (alist-get :popper-source (gs-buf-get-select-config  ring-name))
       #'gs-buf-popper-next-prev
     #'switch-to-buffer))
 
@@ -877,15 +991,16 @@ If it is not popper we use switch to buffer."
 Using RING-NAME ask for the proper function to use."
   (funcall (gs-buf-get-ring-action ring-name) buffer))
 
-
-
+;;---------------------------------------------------------------
+;; Popper helpers
 ;; popper open, close and toggle.
+;;---------------------------------------------------------------
 
 (cl-defun gs-buf-get-a-buffer (buffer prompt
-                                &key grid-select source popper-source
-                                buffer-type
-                                not-visible only-visible
-                                no-popper not-current)
+                                      &key grid-select source popper-source
+                                      buffer-type
+                                      not-visible only-visible
+                                      no-popper not-current)
   "Get a buffer one way or another.
 This is a prompt if all else fails.
 If BUFFER is given, sweet! If not get a list of buffers according to the
@@ -895,12 +1010,12 @@ true. For SOURCE, POPPER-SOURCE BUFFER-TYPE, NO-POPPER, NOT-VISIBLE
 ONLY-VISIBLE AND NOT-CURRENT see the documentation for `gs-buf-buffers'."
   (let* ((buffer-list (when (not buffer)
                         (gs-buf-buffer-names :source source
-                                       :popper-source popper-source
-                                       :buffer-type buffer-type
-                                       :no-popper no-popper
-                                       :not-current not-current
-                                       :only-visible only-visible
-                                       :not-visible not-visible)))
+                                             :popper-source popper-source
+                                             :buffer-type buffer-type
+                                             :no-popper no-popper
+                                             :not-current not-current
+                                             :only-visible only-visible
+                                             :not-visible not-visible)))
          (buffer (if buffer
                      buffer
                    (if (eq 1 (length buffer-list))
