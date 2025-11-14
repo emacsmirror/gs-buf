@@ -229,6 +229,7 @@ For retrieval of the buffer list:
     (:repl . shells)
     (:shell . repls)
     (:special . special)
+    (:popper . popper)
     (:org-file . org-files))
   
   "A list to associate buffer-type to a buffer-configuration.
@@ -240,11 +241,15 @@ The current buffer is identified and the corresponding configuration
 name is used to populate the buffer select grid or choose a buffer-ring.")
 
 (defvar gs-buf-buffer-types
-  '((:org-file . org-files))
+  '((:popper . popper)
+    (:org-file . org-files))
   
   "Define new types to identify the type of buffer you are visiting.
 The key is a unique keyword to use in `gs-buf-buffer-to-configuration-map'
 The value is a name in the `gs-buf-buffer-select-configurations' list.
+
+Note: The :popper entry is necessary for auto-selecting Popper buffers as
+:popper is not a part of a buffer's definition. It is just another list.
 
 The key will be used to look up the proper configuration to automatically
 use in the `gs-buf-buffer-to-configuration-map'. The configuration name
