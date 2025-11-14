@@ -297,7 +297,6 @@ that configuration."
     (gs-buf-buffer-grid-select
      :items (gs-buf-buffer-names
              :source .:source
-             :popper-source .:popper-source
              :buffer-type .:buffer-type
              :not-visible .:not-visible
              :only-visible .:only-visible
@@ -317,16 +316,14 @@ that configuration."
   (interactive)
   (gs-buf-select 'all))
 
-(cl-defun gs-buf-kill (&key source popper-source
-                            buffer-type
-                            not-visible only-visible no-popper)
+(cl-defun gs-buf-kill (&key source
+                      buffer-type
+                      not-visible only-visible no-popper)
   "A recursive function to select and kill buffers.
 It will stop when no choice is made.
 Give a list of buffer names from SOURCE.
 SOURCE will default to `gs-buf-buffer-source'. Filter the list according
-to BUFFER-TYPE, NOT-VISIBLE and NO-POPPER and POPPER-SOURCE.
-LES indicates file buffers only, FILE-OR-PROCESS true will return
-only buffers with files or processes. NO-POPPER will remove any
+to BUFFER-TYPE, NOT-VISIBLE and NO-POPPER will remove any
 popper buffers from the list.
 
 Note: This might seem to be a good candidate for using `grid-select's
@@ -338,7 +335,6 @@ little world. So we recurse here."
   (message "Kill Buffers")
   (when (grid-select :items (gs-buf-buffer-names
                              :source source
-                             :popper-source popper-source
                              :buffer-type buffer-type
                              :not-visible not-visible
                              :only-visible only-visible
@@ -471,17 +467,15 @@ EMPTY-FACE and AUTO-SELECT"
 
 ;; This is no longer used leaving in case someone wants it. See above.
 (cl-defun gs-buf--select (&key action action-list
-                               source popper-source
-                               buffer-type
-                               not-visible only-visible
-                               in-modes not-in-modes
-                               in-names not-in-names
-                               no-popper not-current)
+                         buffer-type
+                         not-visible only-visible
+                         in-modes not-in-modes
+                         in-names not-in-names
+                         no-popper not-current)
   "Give a `grid-select' for the list of buffers asked for.
 ACTION is the action function to use for the buffers. ACTION-LIST is the
 action list to use. The default action is defined in
 gs-buf-defaut-buffer-action SOURCE defaults to `gs-buf-buffer-source'. If
-POPPER-SOURCE is true, Popper will be queried with the the same SOURCE.
 
 See: `gs-buf-buffers' and `gs-buf-buffer-names' for a full explanation of the
 values for BUFFER-TYPE, NOT-VISIBLE, ONLY-VISIBLE and NO-POPPER. Possible
@@ -498,7 +492,6 @@ IN-NAMES and NOT-IN-NAMES will search the name/regex list given."
   (gs-buf-buffer-grid-select
    :items (gs-buf-buffer-names
            :source source
-           :popper-source popper-source
            :buffer-type buffer-type
            :not-visible not-visible
            :only-visible only-visible
@@ -525,7 +518,6 @@ IN-NAMES and NOT-IN-NAMES will search the name/regex list given."
   "For convenience. Use CONFIG to get buffer names."
   (let-alist config
     (gs-buf-buffer-names :source .:source
-                   :popper-source .:popper-source
                    :buffer-type .:buffer-type
                    :not-visible .:not-visible
                    :only-visible .:only-visible
@@ -536,7 +528,7 @@ IN-NAMES and NOT-IN-NAMES will search the name/regex list given."
                    :not-current .:not-current
                    :no-popper .:no-popper)))
 
-(cl-defun gs-buf-buffer-names (&key source popper-source buffer-type
+(cl-defun gs-buf-buffer-names (&key source buffer-type
                               no-popper not-visible only-visible
                               in-modes not-in-modes
                               in-names not-in-names
@@ -544,7 +536,6 @@ IN-NAMES and NOT-IN-NAMES will search the name/regex list given."
   "Give a list of buffer names from SOURCE.
 SOURCE will default to `gs-buf-buffer-source'. Filter the list accordingly.
 SOURCE should be :all or nil, :project, :projectile, or :perspective
-POPPER-SOURCE true will query popper for its buffers using SOURCE.
 BUFFER-TYPE can have one of several values:
 
 :file will return only buffers with files.
@@ -569,7 +560,6 @@ NO-POPPER will remove any popper buffers from the list."
     (delete nil
             (mapcar #'buffer-name
                     (gs-buf-buffers :source source
-                              :popper-source popper-source
                               :buffer-type buffer-type
                               :no-popper no-popper
                               :not-visible not-visible
@@ -584,7 +574,6 @@ NO-POPPER will remove any popper buffers from the list."
   "For convenience. Use CONFIG to get buffers."
   (let-alist config
     (gs-buf-buffers :source .:source
-              :popper-source .:popper-source
               :buffer-type .:buffer-type
               :not-visible .:not-visible
               :only-visible .:only-visible
@@ -596,14 +585,13 @@ NO-POPPER will remove any popper buffers from the list."
               :no-popper .:no-popper)))
 
 (cl-defun gs-buf-buffers (&key
-                    source popper-source buffer-type
+                    source buffer-type
                     not-visible only-visible
                     no-popper not-current
                     in-modes not-in-modes
                     in-names not-in-names)
   "Give a list of buffers from SOURCE.
 SOURCE will default to `gs-buf-buffer-source'. Filter the list accordingly.
-POPPER-SOURCE true, will query popper for its buffers using SOURCE.
 This happens at the beginning so the following buffer-type filters
 also still apply.
 
@@ -637,7 +625,6 @@ ONLY-VISIBLE will filter out all non-visible buffers from the list."
   (let* ((buffers (gs-buf-buffers-from-source source)))
 
     (gs-buf-filter-buffers buffers
-                     :popper-source popper-source
                      :buffer-type buffer-type
                      :not-visible not-visible
                      :only-visible only-visible
@@ -656,26 +643,23 @@ Returns t if buffer is a match for the configuration given."
   (let-alist configuration
     (< 0 (length
           (gs-buf-filter-buffers (list buffer)
-                                 :popper-source .:popper-source
-                                 :buffer-type .:buffer-type
-                                 :not-visible .:not-visible
-                                 :only-visible .:only-visible
-                                 :no-popper .:no-popper
-                                 :not-current nil
-                                 :in-modes .:in-modes
-                                 :in-modes .:not-in-modes
-                                 :in-names .:in-names
-                                 :not-in-names .:tot-in-names)))))
+                           :buffer-type .:buffer-type
+                           :not-visible .:not-visible
+                           :only-visible .:only-visible
+                           :no-popper .:no-popper
+                           :not-current nil
+                           :in-modes .:in-modes
+                           :in-modes .:not-in-modes
+                           :in-names .:in-names
+                           :not-in-names .:tot-in-names)))))
 
-(cl-defun gs-buf-filter-buffers (buffers &key popper-source buffer-type
+(cl-defun gs-buf-filter-buffers (buffers &key buffer-type
                                    not-visible only-visible
                                    no-popper not-current
                                    in-modes not-in-modes
                                    in-names not-in-names)
   "Filter a list of BUFFERS.
 
-POPPER-SOURCE is used to insure that there is not a conflict
-between the source and the NO-POPPER option.
 BUFFER-TYPE can have one of several values:
 :file will return only buffers with files.
 :file-or-process will return buffers with files or processes.
@@ -1009,7 +993,7 @@ This has the net effect of cycling through the popper buffers."
   "Get the action function for next and previous for a RING-NAME.
 If the ring's configuration uses popper we use `gs-buf-popper-next-prev'.
 If it is not popper we use switch to buffer."
-  (let (fn  (alist-get :ring-fn (gs-buf-get-select-config  ring-name)))
+  (let ((fn (alist-get :ring-fn (gs-buf-get-select-config  ring-name))))
     (if fn fn
       gs-buf-ring-switch-fn)))
 
@@ -1024,25 +1008,24 @@ Using RING-NAME ask for the proper function to use."
 ;;---------------------------------------------------------------
 
 (cl-defun gs-buf-get-a-buffer (buffer prompt
-                                      &key grid-select source popper-source
-                                      buffer-type
-                                      not-visible only-visible
-                                      no-popper not-current)
+                                &key grid-select source
+                                buffer-type
+                                not-visible only-visible
+                                no-popper not-current)
   "Get a buffer one way or another.
 This is a prompt if all else fails.
 If BUFFER is given, sweet! If not get a list of buffers according to the
 criteria given. If there is only one, then that buffer will be used. If
 more than one `completing-read' will use PROMPT unless GRID-SELECT is
-true. For SOURCE, POPPER-SOURCE BUFFER-TYPE, NO-POPPER, NOT-VISIBLE
+true. For SOURCE, BUFFER-TYPE, NO-POPPER, NOT-VISIBLE
 ONLY-VISIBLE AND NOT-CURRENT see the documentation for `gs-buf-buffers'."
   (let* ((buffer-list (when (not buffer)
                         (gs-buf-buffer-names :source source
-                                             :popper-source popper-source
-                                             :buffer-type buffer-type
-                                             :no-popper no-popper
-                                             :not-current not-current
-                                             :only-visible only-visible
-                                             :not-visible not-visible)))
+                                       :buffer-type buffer-type
+                                       :no-popper no-popper
+                                       :not-current not-current
+                                       :only-visible only-visible
+                                       :not-visible not-visible)))
          (buffer (if buffer
                      buffer
                    (if (eq 1 (length buffer-list))
@@ -1067,7 +1050,6 @@ If BUFFER-TYPE is given the popper choices will be filtered
 accorindingly."
   (interactive)
   (let* ((buffer (gs-buf-get-a-buffer buffer "Buffer to pop: "
-                                :popper-source t
                                 :buffer-type buffer-type
                                 :not-current t
                                 :not-visible t
@@ -1085,7 +1067,6 @@ If true GRID-SELECT will be used instead of `completing-read.'
 Choices will be filter according to BUFFER-TYPE if given."
   (interactive)
   (let* ((buffer (gs-buf-get-a-buffer buffer "Buffer to pop: "
-                                :popper-source t
                                 :buffer-type buffer-type
                                 :only-visible t
                                 :grid-select grid-select))
@@ -1100,10 +1081,9 @@ If true GRID-SELECT will be used instead of `completing-read.'
 Choices will be filter in accordance with BUFFER-TYPE."
   (interactive)
   (let* ((buffer (gs-buf-get-a-buffer buffer "Buffer to pop: "
-                                      :popper-source t
-                                      :buffer-type buffer-type
-                                      :only-visible t
-                                      :grid-select grid-select))
+                                :buffer-type buffer-type
+                                :only-visible t
+                                :grid-select grid-select))
          (window (get-buffer-window buffer)))
     
     (if window
