@@ -37,21 +37,30 @@ See below for the additional configuration needed to use the rings.
 
 ** Buffer Select Grids.
 
-The buffer code here has many facets.  It has grid-select on the
-front. In the back it has multiple sources, =buffer-list=, =perspective=,
-=projectile= and =projects=.  It also integrates with =Popper=.
-
-The buffer lists can be filtered in various ways making it easy to
-create lists tailored to your needs.
+The buffer list code here has many facets. It has grid-select and rings
+on the front. In the back it has multiple sources, =buffer-list=,
+=perspective=, =projectile= and =projects=. It also integrates with =Popper=.
+There are many filtering capabilities, and if you wish, automatic
+buffer-list selection based on the type of buffer currently visited.
 
 To further, that, and to help with the growing list of keyword options
 there are =configurations= which can be invoked by name.
-There is also a =gs-buf-auto-select= function  to automatically choose a
-configuration based on context.
 
-Finally, there are buffer rings. These mirror the
-=gs-buf-configurations= and provide an alternative way of
-selecting buffers from the same lists.
+There is a configurable auto select functionality that can
+present different lists depending upon the type of buffer being visited.
+It is possible to define your own buffer-types.
+
+For auto selection there is the =gs-buf-auto-select= function and for rings;
+=gs-buf-ring-next-auto=, and =gs-buf-ring-previous-auto= to automatically
+choose a configuration based on context.
+
+The next layer of code down is also easily accessible so that if you
+wish to use all the functionalitly without configurations that can be
+easily done as well.
+
+The buffer rings mirror the =gs-buf-configurations= and provide an
+alternative way of selecting buffers from the same lists, available in
+the select-grid UI.
 
 The buffer functions all keep the same history through grid-select's
 history mechanism.
@@ -67,8 +76,8 @@ buffers at once.
 **** gs-buf-select
 
 This is the top-level way to get a grid-select of buffer-names. It takes
-a configuration name, and off it goes.  Called interactively it
-presents a grid select of configuration names to choose from.
+a configuration name, and off it goes. Called interactively it presents
+a grid select of configuration names to choose from.
 
 Possible names in the default configurations are; all, popper, files,
 files-or-processes, dired, files-or-dired, shells, repls,
@@ -82,10 +91,10 @@ of buffer you are currently visiting.
 
 **** gs-buf--select
 
-This is the next layer down. It takes a bunch of keywords if you want
-to do it that way.  It is no longer in use internally. It has been
-superceded by =gs-buf-select=.  But it does give direct
-access without using configurations.
+This is the next layer down. It takes a bunch of keywords if you want to
+do it that way. It is no longer in use internally. It has been
+superceded by =gs-buf-select=. But it does give direct access without
+using configurations.
 
 **** gs-buf-kill
 
@@ -122,10 +131,10 @@ Getting buffers.
 
 ** Buffer Rings.
 
-Buffer rings work with the =gs-buf-configurations=. They are
-simply a mirror of the the configurations realized in the form of  rings. Rings
-are not complicated. These are no exception.  They do require a bit
-of configuration in the form of hooks to be sure the rings are populated
+Buffer rings work with the =gs-buf-configurations=. They are simply a
+mirror of the the configurations realized in the form of rings. Rings
+are not complicated. These are no exception. They do require a bit of
+configuration in the form of hooks to be sure the rings are populated
 with the right data at the right time.
 
 *** Using the buffer rings
@@ -142,11 +151,11 @@ being visited.  So if you are visiting a file, you get a ring of file buffers.
 
 ** A few settings
 
-The settings here are mostly to change  the way the grid-select looks
-and behaves. Faces change it's look, =auto-select= can make selections
-faster.  The =:action= tells grid-select what to do with the buffer you've
-chosen, and =:action-list= adds action items to the select grid which
-makes it easy to do other things like kill a few buffers or find a file.
+The settings here are mostly to change the way the grid-select looks and
+behaves. Faces change it's look, =auto-select= can make selections faster.
+The =:action= tells grid-select what to do with the buffer you've chosen,
+and =:action-list= adds action items to the select grid which makes it
+easy to do other things like kill a few buffers or find a file.
 
 *** Font Faces
 
@@ -184,10 +193,9 @@ selection faster, sometimes instant,  for the other, smaller lists.
 - Kill!          Go to select grid where selections are killed
 - Consult!  Open =consult-buffer=.   
 
-The popper buffer select has different actions, which include
-Bury-all! and Open-all! actions.  The default popper configuration
-also uses toggle rather than open-latest, so it is easy to turn any
-of them on or off.
+The popper buffer select has different actions, which include Bury-all!
+and Open-all! actions. The default popper configuration also uses toggle
+rather than open-latest, so it is easy to turn any of them on or off.
 
 #+begin_src emacs-lisp
 (setq gs-buf-buffer-actions '((Popper! . gs-buf-toggle-popper-buffers)
@@ -211,10 +219,10 @@ This does *not apply* to to the =kill= selector.
 
 ** The buffer list backend
 
-This has continued to evolve and has reached a very flexible state.
-The central functions, =gs-buf-buffer-names= and =gs-buf-buffers= have
-become keyword functions and support numerous options for
-filtering.  Buffer names is just a pass through to =gs-buf-buffers=.
+This has continued to evolve and has reached a very flexible state. The
+central functions, =gs-buf-buffer-names= and =gs-buf-buffers= have become
+keyword functions and support numerous options for filtering. Buffer
+names is just a pass through to =gs-buf-buffers=.
 
 *** Sources
 The variable =gs-buf-buffer-source= can be set to =:perspective=, =projectile=,
@@ -231,13 +239,10 @@ Popper can be configured differently but i wouldn't advise it.
 Set the =popper-group-function= to match the =gs-buf-buffer-source=.
 The source in this case is only to generate buffer lists. 
 
-Popper-source of true simply say to get the buffers from popper.
-So instead of calling the source of =persp-get-buffers=,
-=projectile-project-buffers=, =project-buffers= or =buffer-list= we ask popper
-using the corresponding popper group function.
+Source is presented as an over-ride only, there is not much need to
+do that as the defaults can be set how you wish.
 
 - =:source=    Sets the source of the buffer list.
-- =:popper-source=   Ask popper for it's buffers using the same source.
   
 *** Buffer-type
 
@@ -254,6 +259,7 @@ variable =`gs-buf-shell-modes'.=
 - =:repl= will return buffers with a repl-mode as defined in the
 variable =`gs-buf-repl-modes'=.
 - =:shell-or-repl= will return both shell and repl buffers as above.
+- =:popper= indicates to only show popper buffers.
 - =:special= will return buffers which match the modes listed in
 =`gs-buf-special-modes-list'=. The default is =`message-mode'=, =`special-mode'=
 and =`backtrace-mode'=. This should include the compile-log and warnings
@@ -293,24 +299,35 @@ parameters to facilitate easily managed buffer lists.  They have in
 addition =:action= and =:action-list= for the =grid-select= This allows for
 a completely functional buffer grid-select to be created from a configuration.
 
+The attributes, =:action= and =:ring-fn= are functions which determine the
+behavior on the buffer selected through grid-select and the ring's
+previous and next command. It so far, mostly used to have different
+behavior for popper buffers in a ring.
+
 Below, notice the function =gs-buf-switch-to-buffer=, this differs from
 the usual =switch-to-buffer= in that if the selected buffer is visible it
 will switch to the window rather than bring the buffer to the current
 window.  Any =:action= can be used as you wish.
 
-Here are some of the defaults:
+It is also sometimes necessary to use a different function for rings.
+The =:ring-fn= is to manage that. The Popper buffer rings need different
+behaviors from being selected or toggled.  There is a default ring
+function set in =gs-buf-ring-switch-fn=  The default is
+=gs-buf-switch-to-buffer= which is perfect for non-popper buffers.
+
+Here are some of the default configurations:
 
 #+begin_src emacs-lisp
 ((:name . special)
  (:action . gs-buf-switch-to-buffer)
- (:popper-source . t)
+ (:ring-fn . gs-buf-popper-next-prev)
  (:buffer-type . :special)
  (:not-current . t))
 
 ((:name . popper)
  (:action . gs-buf-popper-toggle)
  (:action-list . gs-buf-popper-actions)
- (:popper-source . t))
+ (:ring-fn . gs-buf-popper-next-prev))
 
 ;; non-popper
 
@@ -408,7 +425,7 @@ possible to define a custom buffer type based on a
 =gs-buf-buffer-types=. The key is the type name, and the value is the
 configuration which will identify it.
 
-Here is a configuration =org-files= and the new buffer-type for =:org-file=
+Here is a configuration for  =org-files= and a new buffer-type for =:org-file=
 that uses it. It identifies buffers which contain a file and are using
 =org-mode=. Finally there is an append to
 =gs-buf-auto-types= which tells the =gs-buf-auto-select=
@@ -441,7 +458,7 @@ custom buffer types will likely be a subset of one of those types.
 
 ** BUFFER ring configuration
 
-There are now also buffer rings.  These are driven by the
+The buffer rings are driven by the
 =gs-buf-configurations=. Some settings within the
 configurations are ignored as they make no sense in the context of
 a ring. Rings ignore =:no-current=, =:only-visible= and =:not-visible=.
@@ -456,11 +473,11 @@ previous with an explicit name.
 The rings must be re-populated in certain situations, particularly if you
 are using =perspective=, =persp-topics=, or =projectile=.
 
-The principle hook to add =gs-buf-make-rings= is =buffer-list-update-hook=.
-That will take care of most situations. If you are using =perspectives=
-then it should also be added to the =persp-switch-hook=, and if you are
-using =persp-topics= you should add it to the
-=persp-topics-post-create-hook=.  For =projectile= the
+The principle hook to add =gs-buf-make-rings= to is the
+=buffer-list-update-hook=. That will take care of most situations. If you
+are using =perspectives= then it should also be added to the
+=persp-switch-hook=, and if you are using =persp-topics= you should add it
+to the =persp-topics-post-create-hook=. For =projectile= the
 =projectile-after-switch-project= will do the trick.
 
 Choose the hooks you need in order to use the buffer rings.
@@ -473,13 +490,10 @@ Choose the hooks you need in order to use the buffer rings.
 
 ** Summary
 
-I didn't expect to like using grid-select this much, or that I would
-write such an extensive buffer-list backend for it. The ability to
-create custom buffer lists depending on workflow needs and usage
-is really fantatistic.
-
-This system is really nice to use, and the choice of using a grid or
-cycling a ring means that it can incorporate into any workflow.
+I didn't expect my playing with grid-select and buffer lists to turn
+into something this nice.  It is a very flexible system and it easy
+to grok.  I think it can fill some niches in many configurations to
+make buffer switching and management easier.
 
  Enjoy.
  Zenie.
