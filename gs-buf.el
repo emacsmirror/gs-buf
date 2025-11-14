@@ -136,22 +136,26 @@ and will call the functions given if chosen.")
   '(((:name . repls)
      (:action . gs-buf-popper-toggle)
      (:ring-fn . gs-buf-popper-next-prev)
+     (:no-popper . 0)
      (:buffer-type . :repl))
     
     ((:name . shells)
      (:action . gs-buf-popper-toggle)
      (:ring-fn . gs-buf-popper-next-prev)
+     (:no-popper . 0)
      (:buffer-type . :shell))
     
     ((:name . shells-or-repls)
      (:action . gs-buf-popper-toggle)
      (:ring-fn . gs-buf-popper-next-prev)
+     (:no-popper . 0)
      (:buffer-type . :shell-or-repl))
     
     ((:name . special)
      (:action . gs-buf-switch-to-buffer)
      (:ring-fn . gs-buf-popper-next-prev)
      (:buffer-type . :special)
+     (:no-popper . 0)
      (:not-current . t))
 
     ((:name . popper)
@@ -690,6 +694,7 @@ NOT-VISIBLE will filter out all visible buffers from the list.
 ONLY-VISIBLE will filter out all non-visible buffers from the list."
   
   (let* ((no-popper (or no-popper gs-buf-no-popper))
+         (no-popper (if (eq buffer-type :popper) 0 no-popper))
          (no-popper (if (and no-popper
                              (not (numberp no-popper))) 1 0))
          (no-popper (cond ((< 0 no-popper ) t)

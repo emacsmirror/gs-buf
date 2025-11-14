@@ -1,4 +1,4 @@
-* Gs-Buf
+* GS-Buf
 
 Grid-Select-buffers
 
