@@ -75,9 +75,6 @@ list.")
   "The function to use when switching buffers with rings.
 Does not apply to popper rings.")
 
-(defvar gs-buf-ring-popper-switch-fn #'gs-buf-popper-next-prev
-  "The function to use when switching Popper buffers with rings.")
-
 (defvar gs-buf-auto-select nil
   "Choose to use auto-select or not, in buffer selection.
 Does not apply to the Kill the selector.")
@@ -138,29 +135,29 @@ and will call the functions given if chosen.")
 (defvar gs-buf-configurations
   '(((:name . repls)
      (:action . gs-buf-popper-toggle)
-     (:popper-source . t)
+     (:ring-fn . gs-buf-popper-next-prev)
      (:buffer-type . :repl))
     
     ((:name . shells)
      (:action . gs-buf-popper-toggle)
-     (:popper-source . t)
+     (:ring-fn . gs-buf-popper-next-prev)
      (:buffer-type . :shell))
     
     ((:name . shells-or-repls)
      (:action . gs-buf-popper-toggle)
-     (:popper-source . t)
+     (:ring-fn . gs-buf-popper-next-prev)
      (:buffer-type . :shell-or-repl))
     
     ((:name . special)
      (:action . gs-buf-switch-to-buffer)
-     (:popper-source . t)
+     (:ring-fn . gs-buf-popper-next-prev)
      (:buffer-type . :special)
      (:not-current . t))
 
     ((:name . popper)
      (:action . gs-buf-popper-toggle)
      (:action-list . gs-buf-popper-actions)
-     (:popper-source . t))
+     (:ring-fn . gs-buf-popper-next-prev))
     
     ;; non-popper
     
@@ -599,11 +596,11 @@ NO-POPPER will remove any popper buffers from the list."
               :no-popper .:no-popper)))
 
 (cl-defun gs-buf-buffers (&key
-                          source popper-source buffer-type
-                          not-visible only-visible
-                          no-popper not-current
-                          in-modes not-in-modes
-                          in-names not-in-names)
+                    source popper-source buffer-type
+                    not-visible only-visible
+                    no-popper not-current
+                    in-modes not-in-modes
+                    in-names not-in-names)
   "Give a list of buffers from SOURCE.
 SOURCE will default to `gs-buf-buffer-source'. Filter the list accordingly.
 POPPER-SOURCE true, will query popper for its buffers using SOURCE.
@@ -637,21 +634,19 @@ NO-POPPER will filter out any popper buffers in the list.
 NOT-VISIBLE will filter out all visible buffers from the list.
 ONLY-VISIBLE will filter out all non-visible buffers from the list."
   
-  (let* ((buffers (if popper-source
-                      (gs-buf-popper-buffers-from-source source)
-                    (gs-buf-buffers-from-source source))))
+  (let* ((buffers (gs-buf-buffers-from-source source)))
 
     (gs-buf-filter-buffers buffers
-                           :popper-source popper-source
-                           :buffer-type buffer-type
-                           :not-visible not-visible
-                           :only-visible only-visible
-                           :no-popper no-popper
-                           :not-current not-current
-                           :in-modes in-modes
-                           :in-modes not-in-modes
-                           :in-names in-names
-                           :not-in-names not-in-names)))
+                     :popper-source popper-source
+                     :buffer-type buffer-type
+                     :not-visible not-visible
+                     :only-visible only-visible
+                     :no-popper no-popper
+                     :not-current not-current
+                     :in-modes in-modes
+                     :in-modes not-in-modes
+                     :in-names in-names
+                     :not-in-names not-in-names)))
 
 (defun gs-buf-is-buffer-a? (buffer configuration)
   "Filter a BUFFER WITH a CONFIGURATION to see if it matches.
@@ -673,10 +668,10 @@ Returns t if buffer is a match for the configuration given."
                                  :not-in-names .:tot-in-names)))))
 
 (cl-defun gs-buf-filter-buffers (buffers &key popper-source buffer-type
-                                         not-visible only-visible
-                                         no-popper not-current
-                                         in-modes not-in-modes
-                                         in-names not-in-names)
+                                   not-visible only-visible
+                                   no-popper not-current
+                                   in-modes not-in-modes
+                                   in-names not-in-names)
   "Filter a list of BUFFERS.
 
 POPPER-SOURCE is used to insure that there is not a conflict
@@ -709,7 +704,6 @@ NOT-VISIBLE will filter out all visible buffers from the list.
 ONLY-VISIBLE will filter out all non-visible buffers from the list."
   
   (let* ((no-popper (or no-popper gs-buf-no-popper))
-         (no-popper (if popper-source 0 no-popper))
          (no-popper (if (and no-popper
                              (not (numberp no-popper))) 1 0))
          (no-popper (cond ((< 0 no-popper ) t)
@@ -1015,9 +1009,9 @@ This has the net effect of cycling through the popper buffers."
   "Get the action function for next and previous for a RING-NAME.
 If the ring's configuration uses popper we use `gs-buf-popper-next-prev'.
 If it is not popper we use switch to buffer."
-  (if (alist-get :popper-source (gs-buf-get-select-config  ring-name))
-      gs-buf-ring-popper-switch-fn
-    gs-buf-ring-switch-fn))
+  (let (fn  (alist-get :ring-fn (gs-buf-get-select-config  ring-name)))
+    (if fn fn
+      gs-buf-ring-switch-fn)))
 
 (defun gs-buf-switch-to-ring-buffer (buffer ring-name)
   "Call the the proper function to switch to BUFFER.
