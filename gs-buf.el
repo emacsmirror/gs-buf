@@ -157,6 +157,7 @@ and will call the functions given if chosen.")
     ((:name . popper)
      (:action . gs-buf-popper-toggle)
      (:action-list . gs-buf-popper-actions)
+     (:buffer-type . :popper)
      (:ring-fn . gs-buf-popper-next-prev))
     
     ;; non-popper
@@ -653,13 +654,14 @@ Returns t if buffer is a match for the configuration given."
                            :in-names .:in-names
                            :not-in-names .:tot-in-names)))))
 
-(cl-defun gs-buf-filter-buffers (buffers &key buffer-type
+(cl-defun gs-buf-filter-buffers (buffers &key source buffer-type
                                    not-visible only-visible
                                    no-popper not-current
                                    in-modes not-in-modes
                                    in-names not-in-names)
   "Filter a list of BUFFERS.
 
+SOURCE is an over-ride value for the popper buffer filter.
 BUFFER-TYPE can have one of several values:
 :file will return only buffers with files.
 :file-or-process will return buffers with files or processes.
@@ -711,7 +713,7 @@ ONLY-VISIBLE will filter out all non-visible buffers from the list."
            ((eq :shell-or-repl buffer-type)
             (gs-buf-buffers-with-a-shell-or-repl buffers))
            ((eq :popper buffer-type)
-            (gs-buf-popper-buffers buffers))
+            (gs-buf-popper-buffers buffers source))
            (t buffers)))
          (filtered-buffers (if in-modes
                                (gs-buf-buffers-with-mode-in-list
@@ -809,8 +811,8 @@ If BUFFER-OR-NAME is nil return current buffer's mode."
                                (eq (gs-buf-buffer-mode b) 'dired-mode)))
                     buffers))
 
-(defun gs-buf-popper-buffers (buffers)
-  (let ((popper-buffers (gs-buf-popper-buffers-from-source)))
+(defun gs-buf-popper-buffers (buffers &optional source)
+  (let ((popper-buffers (gs-buf-popper-buffers-from-source source)))
     (cl-remove-if-not (lambda (buffer)
                         (cl-some (lambda (pb)
                                    (eq buffer pb))
