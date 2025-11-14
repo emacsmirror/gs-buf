@@ -195,30 +195,30 @@ and will call the functions given if chosen.")
 
   "Buffer selection configurations for easy list and `grid-select' creation.
 
-  :name   - the name of the buffer select configuration.
+:name   - the name of the buffer select configuration.
 
-  Possible buffer-list-configuration fields:
+Possible buffer-list-configuration fields:
 
-  For grid-select:
-  :action .      Action function for `grid-select'
-  :action-list . List of Action items for `grid-select'. Can be the
-  symbol name of the variable holding a list or an
-  actual list..
+For grid-select:
+:action .      Action function for `grid-select'
+:action-list . List of Action items for `grid-select'. Can be the
+symbol name of the variable holding a list or an
+actual list..
 
-  For retrieval of the buffer list:
-  :source .        Buffer-list source if not the default.
-  :popper-source . Ask popper for it's `buffer-list' according to source.
-  :buffer-type .   :file, :dired, :shell, :repl, :file-or-process,
+For retrieval of the buffer list:
+:source .        Buffer-list source if not the default.
+:popper-source . Ask popper for it's `buffer-list' according to source.
+:buffer-type .   :file, :dired, :shell, :repl, :file-or-process,
                    :file-or-dired, :shell-or-repl, and :special.
 
-  ;; ;; :not-visible .   If true only non-visible buffers.
-  ;; ;; :only-visible .  If true only-visible buffers.
-  ;; ;; :no-popper .     If true, remove popper buffers from the list.
-  ;; ;; :not-current .   If true omit the current buffer.
-  ;; ;; :in-names  .     A list of names/regexes to match. Can be a symbol.
-  ;; ;; :not-in-names .  A list of names to not match.  Can be a symbol.
-  ;; ;; :in-modes  .     A list of modes to match. Can be a symbol.
-  ;; ;; :not-in-modes .  A list of modes to not match. Can be a symbol.")
+:not-visible .   If true only non-visible buffers.
+:only-visible .  If true only-visible buffers.
+:no-popper .     If true, remove popper buffers from the list.
+:not-current .   If true omit the current buffer.
+:in-names  .     A list of names/regexes to match. Can be a symbol.
+:not-in-names .  A list of names to not match.  Can be a symbol.
+:in-modes  .     A list of modes to match. Can be a symbol.
+:not-in-modes .  A list of modes to not match. Can be a symbol.")
 
 ;; buffer type to configuration map.
 
@@ -232,27 +232,27 @@ and will call the functions given if chosen.")
     (:org-file . org-files))
   
   "A list to associate buffer-type to a buffer-configuration.
-  the buffer-type keyword for a key
-  and a buffer configuration name for the value.
+the buffer-type keyword for a key
+and a buffer configuration name for the value.
 
-  ;; This used for both auto-select and auto-next and previous.
-  ;; The current buffer is identified and the corresponding configuration
-  ;; name is used to populate the buffer select grid or choose a buffer-ring.")
+This used for both auto-select and auto-next and previous.
+The current buffer is identified and the corresponding configuration
+name is used to populate the buffer select grid or choose a buffer-ring.")
 
 (defvar gs-buf-buffer-types
   '((:org-file . org-files))
   
   "Define new types to identify the type of buffer you are visiting.
-  The key is a unique keyword to use in `gs-buf-buffer-to-configuration-map'
-  The value is a name in the `gs-buf-buffer-select-configurations' list.
+The key is a unique keyword to use in `gs-buf-buffer-to-configuration-map'
+The value is a name in the `gs-buf-buffer-select-configurations' list.
 
-  ;; The key will be used to look up the proper configuration to automatically
-  ;; use in the `gs-buf-buffer-to-configuration-map'. The configuration name
-  ;; is used to test if a buffer is of that type.
+The key will be used to look up the proper configuration to automatically
+use in the `gs-buf-buffer-to-configuration-map'. The configuration name
+is used to test if a buffer is of that type.
 
-  ;; The configurations listed here will be used when identifying the type
-  ;; of buffer you are visiting. They will be searched in order before looking
-  ;; for the basic buffer-types which are the most common match.")
+The configurations listed here will be used when identifying the type
+of buffer you are visiting. They will be searched in order before looking
+for the basic buffer-types which are the most common match.")
 
 (defvar gs-buf-rings nil
   "An alist of actual buffer rings by name.
