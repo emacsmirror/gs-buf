@@ -45,12 +45,12 @@ The buffer lists can be filtered in various ways making it easy to
 create lists tailored to your needs.
 
 To further, that, and to help with the growing list of keyword options
-there are =buffer-select-configurations= which can be invoked by name.
+there are =configurations= which can be invoked by name.
 There is also a =gs-buf-auto-select= function  to automatically choose a
 configuration based on context.
 
 Finally, there are buffer rings. These mirror the
-=gs-buf-buffer-select-configurations= and provide an alternative way of
+=gs-buf-configurations= and provide an alternative way of
 selecting buffers from the same lists.
 
 The buffer functions all keep the same history through grid-select's
@@ -122,7 +122,7 @@ Getting buffers.
 
 ** Buffer Rings.
 
-Buffer rings work with the =gs-buf-buffer-select-configurations=. They are
+Buffer rings work with the =gs-buf-configurations=. They are
 simply a mirror of the the configurations realized in the form of  rings. Rings
 are not complicated. These are no exception.  They do require a bit
 of configuration in the form of hooks to be sure the rings are populated
@@ -288,7 +288,7 @@ These are all boolean values.  Set them to t as desired.
 
 ** Buffer select configurations
 
-The variable =gs-buf-buffer-select-configurations= is alist of the above
+The variable =gs-buf-configurations= is alist of the above
 parameters to facilitate easily managed buffer lists.  They have in
 addition =:action= and =:action-list= for the =grid-select= This allows for
 a completely functional buffer grid-select to be created from a configuration.
@@ -335,14 +335,14 @@ Here are some of the defaults:
 
 #+end_src
 
-*** Using the buffer-select-configurations
+*** Using the configurations
 
 The configurations can be used directly by name by calling the
 function =gs-buf-select=.  This will present a grid-select of
 buffers as always, with which ever configuration you choose.
 
 When called interactively =gs-buf-select= will present a grid
-select of the =buffer-select-configurations= to choose from.
+select of the =configurations= to choose from.
 
 #+begin-src emacs-lisp
 (gs-buf-select-buffer 'all)
@@ -355,7 +355,7 @@ select of the =buffer-select-configurations= to choose from.
 There is another function =gs-buf-auto-select=. This function takes
 no arguments and will decide which configuration to use based on your
 current buffer.  To do this, it uses yet another list.
-=gs-buf-buffer-to-configuration-map=.  The type of your buffer is decided
+=gs-buf-auto-types=.  The type of your buffer is decided
 using the same filter functions used to decide which buffers to list above.
 It sorts your current buffer into one of the following.
 
@@ -371,9 +371,9 @@ of these types of buffer.  So if you are visiting a file you can simply
 ask for the auto-select and get a selection of only buffers with files in them.
 
 The mapping can be set by changing the
-=gs-buf-buffer-to-configuration-map= to be whatever you like.
+=gs-buf-auto-types= to be whatever you like.
 
-Here is the =buffer-to-configuration-map=
+Here is the definition of the  =auto-types=
 
 #+begin_src
   '((:file . files)
@@ -381,7 +381,8 @@ Here is the =buffer-to-configuration-map=
     (:dired . files-or-dired)
     (:repl . shells)
     (:shell . repls)
-    (:special . special))
+    (:special . special)
+    (:popper . popper))
 #+end_src
 
 To use this mechanism there is both a grid select and ring next and previous.
@@ -403,14 +404,14 @@ often be two keystrokes or less.
 
 It would be rather limiting to only have those six buffer types. It is
 possible to define a custom buffer type based on a
-=buffer-select-configuration=. These are a list of cons in the variable
+=configuration=. These are a list of cons in the variable
 =gs-buf-buffer-types=. The key is the type name, and the value is the
 configuration which will identify it.
 
 Here is a configuration =org-files= and the new buffer-type for =:org-file=
 that uses it. It identifies buffers which contain a file and are using
 =org-mode=. Finally there is an append to
-=gs-buf-buffer-to-configuration-map= which tells the =gs-buf-auto-select=
+=gs-buf-auto-types= which tells the =gs-buf-auto-select=
 function to use the same configuration when visiting org files.
 
 Some configuration values, =:source= and =not-current= have no purpose
@@ -428,9 +429,9 @@ buffer lists.
 (setq gs-buf-buffer-types
   '((:org-file . org-files)))
 
-(setq gs-buf-buffer-to-configuration-map
+(setq gs-buf-auto-types
       (append '(:org-file . org-files)
-              gs-buf-buffer-to-configuratition-map))
+              gs-buf-auto-types))
 
 #+end_src
 
@@ -441,7 +442,7 @@ custom buffer types will likely be a subset of one of those types.
 ** BUFFER ring configuration
 
 There are now also buffer rings.  These are driven by the
-=gs-buf-buffer-select-configurations=. Some settings within the
+=gs-buf-configurations=. Some settings within the
 configurations are ignored as they make no sense in the context of
 a ring. Rings ignore =:no-current=, =:only-visible= and =:not-visible=.
 

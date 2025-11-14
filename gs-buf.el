@@ -31,7 +31,7 @@
 ;;
 ;; Sources are :all or nil, :perspective, :projectile, or :project.
 ;;
-;; There is a list of buffer-select-configurations which can be
+;; There is a list of configurations which can be
 ;; modified or added to as you wish.
 ;;
 ;; Select buffer will ask for a configuration
@@ -128,7 +128,7 @@ and will call the functions given if chosen.")
                       jupyter-repl-mode
                       inferior-ess-julia-mode))
 
-(defvar gs-buf-buffer-select-configurations
+(defvar gs-buf-configurations
   '(((:name . repls)
      (:action . gs-buf-popper-toggle)
      (:popper-source . t)
@@ -195,9 +195,9 @@ and will call the functions given if chosen.")
 
   "Buffer selection configurations for easy list and `grid-select' creation.
 
-:name   - the name of the buffer select configuration.
+:name   - the name of the configuration.
 
-Possible buffer-list-configuration fields:
+Possible configuration fields:
 
 For grid-select:
 :action .      Action function for `grid-select'
@@ -222,7 +222,7 @@ For retrieval of the buffer list:
 
 ;; buffer type to configuration map.
 
-(defvar gs-buf-buffer-to-configuration-map
+(defvar gs-buf-auto-types
   '((:file . files)
     (:process . files-or-processes)
     (:dired . files-or-dired)
@@ -245,14 +245,14 @@ name is used to populate the buffer select grid or choose a buffer-ring.")
     (:org-file . org-files))
   
   "Define new types to identify the type of buffer you are visiting.
-The key is a unique keyword to use in `gs-buf-buffer-to-configuration-map'
-The value is a name in the `gs-buf-buffer-select-configurations' list.
+The key is a unique keyword to use in `gs-buf-auto-types'
+The value is a name in the `gs-buf-configurations' list.
 
 Note: The :popper entry is necessary for auto-selecting Popper buffers as
 :popper is not a part of a buffer's definition. It is just another list.
 
 The key will be used to look up the proper configuration to automatically
-use in the `gs-buf-buffer-to-configuration-map'. The configuration name
+use in the `gs-buf-auto-types'. The configuration name
 is used to test if a buffer is of that type.
 
 The configurations listed here will be used when identifying the type
@@ -262,7 +262,7 @@ for the basic buffer-types which are the most common match.")
 (defvar gs-buf-rings nil
   "An alist of actual buffer rings by name.
 
-They are created directly from the `gs-buf-buffer-select-configurations'
+They are created directly from the `gs-buf-configurations'
 and share the same names.
 
 These should be repopulated as needed by different hooks depending upon
@@ -273,13 +273,9 @@ Perspectives add `persp-switch-hook', and if you use Persp-topics add
 `projectile-after-switch-project.' If you use Project I don't know what to
 use.")
 
+;;----------------------------------------------------------------
 ;; interactive functions.
 ;;----------------------------------------------------------------
-
-;;Thinking about buffer functions. Perspective has some like bringing a
-;;buffer from another perspective, or merging perspectives, and there is
-;;the function below that goes to the active window for a buffer instead
-;; of bringing it into the active window.
 
 (defun gs-buf-auto-select ()
   "Automatically choose a buffer list for the current buffer.
@@ -289,7 +285,7 @@ associated buffer configuration and display a select grid with
 that configuration."
   (interactive)
   (gs-buf-select
-   (gs-buf-get-select-config-for-current-buffer)))
+   (gs-buf-get-config-for-buffer)))
 
 (defun gs-buf-select (name)
   "Create a `grid-select' using the buffer configuration with NAME."
@@ -314,31 +310,97 @@ that configuration."
      ;; get the value of action-list as needed.
      :action-list (gs-buf-get-list-or-value .:action-list))))
 
+;; for convenience.
 (defun gs-buf-goto-buffer ()
   "Grid select with all buffers from source without popper buffers."
   (interactive)
   (gs-buf-select 'all))
 
+(cl-defun gs-buf-kill (&key source popper-source
+                            buffer-type
+                            not-visible only-visible no-popper)
+  "A recursive function to select and kill buffers.
+It will stop when no choice is made.
+Give a list of buffer names from SOURCE.
+SOURCE will default to `gs-buf-buffer-source'. Filter the list according
+to BUFFER-TYPE, NOT-VISIBLE and NO-POPPER and POPPER-SOURCE.
+LES indicates file buffers only, FILE-OR-PROCESS true will return
+only buffers with files or processes. NO-POPPER will remove any
+popper buffers from the list.
+
+Note: This might seem to be a good candidate for using `grid-select's
+continue parameter. But that parameter recurses and maintains the
+original list. It doesn't know the list has changed outside of it's
+little world. So we recurse here."
+  (interactive)
+  
+  (message "Kill Buffers")
+  (when (grid-select :items (gs-buf-buffer-names
+                             :source source
+                             :popper-source popper-source
+                             :buffer-type buffer-type
+                             :not-visible not-visible
+                             :only-visible only-visible
+                             :no-popper no-popper)
+                     :action 'kill-buffer
+                     :column-width gs-buf-name-column-size
+                     :grid-face gs-buf-danger-grid-face
+                     :current-face gs-buf-danger-current-face
+                     :empty-face gs-buf-danger-empty-face)
+    (gs-buf-kill)))
+
+;;-------------------------------------------------------------------
+;; Using Rings
+;;-------------------------------------------------------------------
+
+(defun gs-buf-ring-next-auto ()
+  "Move to the next buffer in the ring.
+Automatically choose the ring based on the `current-buffer'."
+  (interactive)
+  (gs-buf-ring-next
+   (gs-buf-get-ring-for-buffer)))
+
+(defun gs-buf-ring-previous-auto ()
+  "Move to the previous buffer in the ring.
+Automatically choose the ring based on the `current-buffer'."
+  (interactive)
+  (gs-buf-ring-previous
+   (gs-buf-get-ring-for-buffer)))
+
+(defun gs-buf-ring-next (ring-name)
+  "Move to the next buffer in the buffer ring identified by RING-NAME.
+Uses the name of the current buffer as the current location in the ring."
+  (interactive)
+  (gs-buf-switch-to-ring-buffer
+   (ring-next (gs-buf-get-ring ring-name) (buffer-name)) ring-name))
+
+(defun gs-buf-ring-previous (ring-name)
+  "Move to the previous buffer in the buffer ring identified by RING-NAME."
+  (interactive)
+  (gs-buf-switch-to-ring-buffer
+   (ring-previous (gs-buf-get-ring ring-name) (buffer-name)) ring-name))
+
 ;;----------------------------------------------------------------
 ;; Select Buffer configuration functions.
 ;;----------------------------------------------------------------
 
-(defun gs-buf-get-select-config-for-current-buffer ()
-  "Find the associated buffer config name for the current buffer."
-  (gs-buf-lookup-list-config-name
-   (gs-buf-get-current-buffer-type)))
+(defun gs-buf-get-config-for-buffer (&optional buffer)
+  "Find the associated buffer config name for the BUFFER.
+Uses `current-buffer' if BUFFER is not given."
+  (gs-buf-get-config-name-for-type
+   (gs-buf-get-buffer-type (or buffer (current-buffer)))))
 
-(defun gs-buf-lookup-list-config-name (name)
-  "Return the buffer-select-configuration with NAME."
-  (cdr (assoc name gs-buf-buffer-to-configuration-map)))
+(defun gs-buf-get-config-name-for-type (name)
+  "Return the configuration with NAME."
+  (cdr (assoc name gs-buf-auto-types)))
 
 (defun gs-buf-get-select-config (name)
-  "Return the buffer list configuration with NAME."
+  "Return the configuration with NAME."
   (cdar (seq-filter (lambda (x) (eq (alist-get :name x) name))
-                    gs-buf-buffer-select-configurations)))
+                    gs-buf-configurations)))
 
-(defun gs-buf-match-config-types (&optional buffer)
-  "Search the gs-fun-buffer-types for a match with a BUFFER.
+(defun gs-buf-find-custom-type (&optional buffer)
+  "Search the gs-fun-buffer-types for a configuration match with a BUFFER.
 Returns the buffer type keyword if there is a match.
 Uses the current buffer if the buffer is not given.
 selects the first match found."
@@ -350,10 +412,10 @@ selects the first match found."
              (gs-buf-get-select-config config)))
           gs-buf-buffer-types))))
 
-(defun gs-buf-get-current-buffer-type (&optional buffer)
+(defun gs-buf-get-buffer-type (&optional buffer)
   "Determine the buffer type of the current buffer.
 Uses current buffer if BUFFER not given."
-  (let ((buf-type (car (gs-buf-match-config-types buffer))))
+  (let ((buf-type (car (gs-buf-find-custom-type buffer))))
     (if buf-type
         buf-type
       (gs-buf-get-basic-buffer-type buffer))))
@@ -374,7 +436,11 @@ Uses current buffer if BUFFER not given."
 (defun gs-buf-get-select-config-names ()
   "Give a list of the buffer-configuration names."
   (mapcar (lambda (c) (alist-get :name c))
-          gs-buf-buffer-select-configurations))
+          gs-buf-configurations))
+
+;;------------------------------------------------------------
+;; Buffer select and grid-select
+;;------------------------------------------------------------
 
 (cl-defun gs-buf-buffer-grid-select (&key items action action-list
                                           history-key current-item
@@ -439,39 +505,6 @@ IN-NAMES and NOT-IN-NAMES will search the name/regex list given."
            :not-in-modes not-in-modes)
    :action action
    :action-list action-list))
-
-(cl-defun gs-buf-kill (&key source popper-source
-                            buffer-type
-                            not-visible only-visible no-popper)
-  "A recursive function to select and kill buffers.
-It will stop when no choice is made.
-Give a list of buffer names from SOURCE.
-SOURCE will default to `gs-buf-buffer-source'. Filter the list according
-to BUFFER-TYPE, NOT-VISIBLE and NO-POPPER and POPPER-SOURCE.
-LES indicates file buffers only, FILE-OR-PROCESS true will return
-only buffers with files or processes. NO-POPPER will remove any
-popper buffers from the list.
-
-Note: This might seem to be a good candidate for using `grid-select's
-continue parameter. But that parameter recurses and maintains the
-original list. It doesn't know the list has changed outside of it's
-little world. So we recurse here."
-  (interactive)
-  
-  (message "Kill Buffers")
-  (when (grid-select :items (gs-buf-buffer-names
-                             :source source
-                             :popper-source popper-source
-                             :buffer-type buffer-type
-                             :not-visible not-visible
-                             :only-visible only-visible
-                             :no-popper no-popper)
-                     :action 'kill-buffer
-                     :column-width gs-buf-name-column-size
-                     :grid-face gs-buf-danger-grid-face
-                     :current-face gs-buf-danger-current-face
-                     :empty-face gs-buf-danger-empty-face)
-    (gs-buf-kill)))
 
 ;;---------------------------------------------------------------
 ;; Buffer lists from sources.
@@ -869,6 +902,7 @@ MODE-LIST is a list of modes to compare against."
 ;;----------------------------------------------------------------
 ;; Buffer helper functions.
 ;;----------------------------------------------------------------
+
 (defun gs-buf-find-file ()
   "Find a file with a prompt.
 Can be called programmatically, to get the
@@ -893,44 +927,13 @@ the buffer here."
 ;; Buffer rings.
 ;;------------------------------------------------------------------
 
-;; These mirror the buffer-select-configs but as populated rings
+;; These mirror the configurations but as populated rings
 ;; of buffer names.
 
 ;; They need to be re-populated when the buffer-list
 ;; changes, or there is a persp-switch, persp-topic-create, or a
 ;; projectile switch.
 ;;
-;;-------------------------------------------------------------------
-;; Using Rings
-;;-------------------------------------------------------------------
-
-(defun gs-buf-ring-next-auto ()
-  "Move to the next buffer in the ring.
-Automatically choose the ring based on the `current-buffer'."
-  (interactive)
-  (gs-buf-ring-next
-   (gs-buf-get-ring-for-current-buffer)))
-
-(defun gs-buf-ring-previous-auto ()
-  "Move to the previous buffer in the ring.
-Automatically choose the ring based on the `current-buffer'."
-  (interactive)
-  (gs-buf-ring-previous
-   (gs-buf-get-ring-for-current-buffer)))
-
-(defun gs-buf-ring-next (ring-name)
-  "Move to the next buffer in the buffer ring identified by RING-NAME.
-Uses the name of the current buffer as the current location in the ring."
-  (interactive)
-  (gs-buf-switch-to-ring-buffer
-   (ring-next (gs-buf-get-ring ring-name) (buffer-name)) ring-name))
-
-(defun gs-buf-ring-previous (ring-name)
-  "Move to the previous buffer in the buffer ring identified by RING-NAME."
-  (interactive)
-  (gs-buf-switch-to-ring-buffer
-   (ring-previous (gs-buf-get-ring ring-name) (buffer-name)) ring-name))
-
 ;;-------------------------------------------------------------------
 ;; Ring creation.
 ;;-------------------------------------------------------------------
@@ -959,21 +962,23 @@ perspectives, projects or projectiles.
 The rings will re-populate according to their source."
   (setq gs-buf-rings
         (mapcar #'gs-buf-make-buffer-ring
-                gs-buf-buffer-select-configurations)))
+                gs-buf-configurations)))
 
-(cl-defun gs-buf-get-buffer-ring-items (buffer-select-config)
+(cl-defun gs-buf-get-buffer-ring-items (config)
   "Get the items for a buffer cycling ring from the new `buffer-list'.
-Using the BUFFER-SELECT-CONFIG given, retrieve a list of buffer names."
+Using the CONFIG given, retrieve a list of buffer names."
   (grid-select-recent-list-order
-   (gs-buf-buffer-names-with-config buffer-select-config) :buffer nil))
+   (gs-buf-buffer-names-with-config config) :buffer nil))
 
 ;;---------------------------------------
 ;; ring helpers.
 ;;---------------------------------------
 
-(defun gs-buf-get-ring-for-current-buffer ()
-  "Find the associated ring name for the current buffer."
-  (gs-buf-lookup-list-config-name (gs-buf-get-current-buffer-type)))
+(defun gs-buf-get-ring-for-buffer (&optional buffer)
+  "Find the associated ring name for the current BUFFER.
+Uses the current buffer if buffer not given."
+  (gs-buf-get-config-name-for-type
+   (gs-buf-get-buffer-type (or buffer (current-buffer)))))
 
 (defun gs-buf-get-ring (name)
   "Return the ring with NAME."
