@@ -82,7 +82,7 @@ Does not apply to the Kill the selector.")
 (defvar gs-buf-default-buffer-action 'gs-buf-switch-to-buffer
   "The default action for the `gs-buf-select' function.")
 
-(defvar gs-buf-buffer-actions '((Popper! . gs-buf-toggle-popper-buffer)
+(defvar gs-buf-buffer-actions '((Popper! . #'(gs-buf-select 'popper))
                           (Find! . gs-buf-find-file)
                           (Consult! . consult-buffer)
                           (Kill! . gs-buf-kill-buffers))
@@ -90,7 +90,7 @@ Does not apply to the Kill the selector.")
 
 (defvar gs-buf-popper-actions '((Bury-all! . popper--bury-all)
                           (Open-all! . popper--open-all))
-  "The action list to append to the `gs-buf-toggle-popper-buffers' `grid-select'.
+  "The action list to append to the Popper buffers `grid-select'.
 The Key values here will be shown along with the active popper-buffers
 and will call the functions given if chosen.")
 
