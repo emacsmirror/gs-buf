@@ -996,7 +996,7 @@ If the ring's configuration uses popper we use `gs-buf-popper-next-prev'.
 If it is not popper we use switch to buffer."
   (if (alist-get :popper-source (gs-buf-get-select-config  ring-name))
       #'gs-buf-popper-next-prev
-    #'switch-to-buffer))
+    #'gs-buf-switch-to-buffer))
 
 (defun gs-buf-switch-to-ring-buffer (buffer ring-name)
   "Call the the proper function to switch to BUFFER.
