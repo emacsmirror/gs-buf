@@ -1,4 +1,4 @@
-;;; gs-buf.el --- Grid-Select fun functions  -*- lexical-binding:t -*-
+;;; gs-buf.el --- Grid-Select buffer functions  -*- lexical-binding:t -*-
 
 ;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
 ;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
@@ -85,7 +85,7 @@ Does not apply to the Kill the selector.")
 (defvar gs-buf-buffer-actions '((Popper! . (lambda () (gs-buf-select 'popper)))
                           (Find! . gs-buf-find-file)
                           (Consult! . consult-buffer)
-                          (Kill! . gs-buf-kill-buffers))
+                          (Kill! . gs-buf-kill))
   "Actions for the goto buffer selects.")
 
 (defvar gs-buf-popper-actions '((Bury-all! . popper--bury-all)

@@ -1,0 +1,726 @@
+\input texinfo    @c -*- texinfo -*-
+@c %**start of header
+@setfilename README.info
+@settitle 
+@documentencoding UTF-8
+@documentlanguage en
+@c %**end of header
+
+@dircategory Misc
+@direntry
+* (README).             .
+@end direntry
+
+@finalout
+@titlepage
+@title 
+@author Erica Lina Qi (Zenie) <EricaLinaQi@@posteo.com>
+@end titlepage
+
+@contents
+
+@ifnottex
+@node Top
+@top 
+@end ifnottex
+
+@menu
+* GS-Buf::
+
+@detailmenu
+--- The Detailed Node Listing ---
+
+GS-Buf
+
+* Introduction::
+* Using GS-buf::
+* Buffer Select Grids.: Buffer Select Grids. 
+* Buffer Lists::
+* Buffer Rings.: Buffer Rings. 
+* A few settings::
+* The buffer list backend::
+* Buffer select configurations::
+* BUFFER ring configuration::
+* Summary::
+
+Buffer Select Grids.
+
+* Grid-Select functions::
+
+Buffer Lists
+
+* Useful buffer-list functions are::
+
+Buffer Rings.
+
+* Using the buffer rings::
+
+A few settings
+
+* Font Faces::
+* Actions.: Actions. 
+* Auto-select for buffers::
+
+The buffer list backend
+
+* Sources::
+* Buffer-type::
+* Buffer type variables::
+* filters.: filters. 
+
+Buffer select configurations
+
+* Using the configurations::
+* Automatically within a context.: Automatically within a context. 
+* Custom buffer types::
+
+@end detailmenu
+@end menu
+
+@node GS-Buf
+@chapter GS-Buf
+
+Grid-Select-buffers
+
+A very flexible and configurable system for listing, cycling and selecting
+buffers from configurable sources and filters, using grid-select and rings.
+
+@menu
+* Introduction::
+* Using GS-buf::
+* Buffer Select Grids.: Buffer Select Grids. 
+* Buffer Lists::
+* Buffer Rings.: Buffer Rings. 
+* A few settings::
+* The buffer list backend::
+* Buffer select configurations::
+* BUFFER ring configuration::
+* Summary::
+@end menu
+
+@node Introduction
+@section Introduction
+
+This started as fun experiments with grid select. Grid select turned
+out to be a nice way of managing buffers. But I kept wanting more.
+
+The buffer listing backend has grown to include the features of a system
+I wrote many years ago on top of @samp{bs.el}. There are many ways to filter
+the buffer lists, and they can come from different sources. There are
+sources for @samp{perspective}, @samp{Project} and @samp{Projectile}.
+
+@samp{Popper}  isn't exactly a source, it shares the same sources, but it
+is a distinct group of buffers. @samp{Popper} is integrated here if you have
+a need for that.
+
+Similarly to @samp{bs.el} there are configurations which can control the lists
+generated. The buffer rings are a mirror of the configurations realized
+as rings.   Both lists and rings can be chosen by name, and there is
+also a mechanism to auto-select them based on the buffer you are
+currently visiting.
+
+@node Using GS-buf
+@section Using GS-buf
+
+To use @samp{gs-buf} put it into your load-path and require it.
+
+See below for the additional configuration needed to use the rings.
+
+@lisp
+(require 'gs-buf)
+@end lisp
+
+@node Buffer Select Grids
+@section Buffer Select Grids.
+
+The buffer list code here has many facets. It has grid-select and rings
+on the front. In the back it has multiple sources, @samp{buffer-list},
+@samp{perspective}, @samp{projectile} and @samp{projects}. It also integrates with @samp{Popper}.
+There are many filtering capabilities, and if you wish, automatic
+buffer-list selection based on the type of buffer currently visited.
+
+To further, that, and to help with the growing list of keyword options
+there are @samp{configurations} which can be invoked by name.
+
+There is a configurable auto select functionality that can
+present different lists depending upon the type of buffer being visited.
+It is possible to define your own buffer-types.
+
+For auto selection there is the @samp{gs-buf-auto-select} function and for rings;
+@samp{gs-buf-ring-next-auto}, and @samp{gs-buf-ring-previous-auto} to automatically
+choose a configuration based on context.
+
+The next layer of code down is also easily accessible so that if you
+wish to use all the functionalitly without configurations that can be
+easily done as well.
+
+The buffer rings mirror the @samp{gs-buf-configurations} and provide an
+alternative way of selecting buffers from the same lists, available in
+the select-grid UI@.
+
+The buffer functions all keep the same history through grid-select's
+history mechanism.
+
+@menu
+* Grid-Select functions::
+@end menu
+
+@node Grid-Select functions
+@subsection Grid-Select functions
+
+Grid-select is the front end to most of the buffer functionality.
+It is not all. It is in fact the smallest part, but the only visual part.
+
+The kill-buffers function is recursive and works nicely for deleting a few
+buffers at once.
+
+@enumerate
+@item
+@anchor{gs-buf-select}gs-buf-select
+
+
+This is the top-level way to get a grid-select of buffer-names. It takes
+a configuration name, and off it goes. Called interactively it presents
+a grid select of configuration names to choose from.
+
+Possible names in the default configurations are; all, popper, files,
+files-or-processes, dired, files-or-dired, shells, repls,
+shells-or-repls, and special.
+
+@item
+@anchor{gs-buf-auto-select}gs-buf-auto-select
+
+
+Let gs-buf decide which buffer config to use based on the context.
+Completely modifiable, it chooses the configuration based on the type
+of buffer you are currently visiting.
+
+@item
+@anchor{gs-buf--select}gs-buf--select
+
+
+This is the next layer down. It takes a bunch of keywords if you want to
+do it that way. It is no longer in use internally. It has been
+superceded by @samp{gs-buf-select}. But it does give direct access without
+using configurations.
+
+@item
+@anchor{gs-buf-kill}gs-buf-kill
+
+
+This is a recursive function that displays a grid with Warning and
+error faces.  It will continue to recurse until cancelled making it
+easy to kill multiple buffers.
+@end enumerate
+
+@node Buffer Lists
+@section Buffer Lists
+
+This system provides an easy way to get many different buffer lists
+from different sources easily. 
+
+Here are the functions you will want to use if making buffer lists
+is something you need.
+
+@menu
+* Useful buffer-list functions are::
+@end menu
+
+@node Useful buffer-list functions are
+@subsection Useful buffer-list functions are:
+
+There are only two things of interest, getting a list of names or
+a list of buffers. Getting close to  the bottom of the stack is @samp{gs-buf-buffers}.
+
+You can get the names and the buffers conveniently by configuration
+name, or by specifying all the keywords yourself.  The configuration
+is just a nice wrapper. @samp{gs-buf-buffer-names} is mostly a pass-through
+to @samp{gs-buf-buffers}, it doesn't do much, just a map of @samp{buffer-name}.
+
+Getting buffer names.
+@itemize
+@item
+@samp{gs-buf-buffer-names} Get the list of optionally filtered buffer names.
+@item
+@samp{gs-buf-buffer-names-with-config}  Get the list by giving a
+select-buffer-configuration name.
+@end itemize
+
+Getting buffers.
+@itemize
+@item
+@samp{gs-buf-buffers}   Get the list of buffers from the source, optionally filtered.
+@item
+@samp{gs-buf-buffers-with-config}  Get the list by giving a configuration name.
+@end itemize
+
+@node Buffer Rings
+@section Buffer Rings.
+
+Buffer rings work with the @samp{gs-buf-configurations}. They are simply a
+mirror of the the configurations realized in the form of rings. Rings
+are not complicated. These are no exception. They do require a bit of
+configuration in the form of hooks to be sure the rings are populated
+with the right data at the right time.
+
+@menu
+* Using the buffer rings::
+@end menu
+
+@node Using the buffer rings
+@subsection Using the buffer rings
+
+There are only four functions here.   The first two take a configuration
+name, the second two decide automatically based on the current buffer
+being visited.  So if you are visiting a file, you get a ring of file buffers.
+
+@itemize
+@item
+@samp{:gs-buf-previous-ring-buffer}
+@item
+@samp{:gs-buf-next-ring-buffer}
+
+@item
+@samp{:gs-buf-auto-previous-ring-buffer}
+@item
+@samp{:gs-buf-auto-next-ring-buffer}
+@end itemize
+
+@node A few settings
+@section A few settings
+
+The settings here are mostly to change the way the grid-select looks and
+behaves. Faces change it's look, @samp{auto-select} can make selections faster.
+The @samp{:action} tells grid-select what to do with the buffer you've chosen,
+and @samp{:action-list} adds action items to the select grid which makes it
+easy to do other things like kill a few buffers or find a file.
+
+@menu
+* Font Faces::
+* Actions.: Actions. 
+* Auto-select for buffers::
+@end menu
+
+@node Font Faces
+@subsection Font Faces
+
+These are just some of the faces defined by @samp{grid-select}. Change them
+as you wish.  All buffer selects use the same faces.  The @samp{kill} select
+uses a warning face, so it is unmistakeable.
+
+There are only 2 sets being used. One for the buffer functions and one
+for the @samp{gs-buf-kill} function.
+
+The following settings are provided by default.
+
+@lisp
+(setq gs-buf-buffer-name-column-size 20)
+
+(setq gs-buf-goto-buffer-grid-face 'grid-select-grid-face1)
+(setq gs-buf-goto-buffer-current-face 'grid-select-current-face1)
+(setq gs-buf-goto-buffer-empty-face 'grid-select-empty-face1)
+
+(setq gs-buf-danger-grid-face 'grid-select-grid-warning-face)
+(setq gs-buf-danger-current-face 'grid-select-current-warning-face)
+(setq gs-buf-danger-empty-face 'grid-select-empty-warning-face)
+@end lisp
+
+@node Actions
+@subsection Actions.
+
+The buffer select grids have a few actions defined. These are set in the
+variable @samp{gs-buf-buffer-actions}.   Popper buffer select uses the variable
+@samp{gs-buf-popper-actions}.  Not all configurations have actions. Only the
+@samp{all} and @samp{popper} configurations specify the @samp{:action-list}.  This makes
+selection faster, sometimes instant,  for the other, smaller lists.
+
+@itemize
+@item
+Popper!    Go to  a select grid of popper buffers.
+@item
+Find!        An interactive @samp{find-file}.
+@item
+Kill!          Go to select grid where selections are killed
+@item
+Consult!  Open @samp{consult-buffer}.   
+@end itemize
+
+The popper buffer select has different actions, which include Bury-all!
+and Open-all! actions. The default popper configuration also uses toggle
+rather than open-latest, so it is easy to turn any of them on or off.
+
+@lisp
+(setq gs-buf-buffer-actions '((Popper! . gs-buf-toggle-popper-buffers)
+                                                  (Find! .  gs-buf-find-file)
+                                                  (Consult! . consult-buffer)
+                                                  (Kill! . gs-buf-kill-buffers)))
+
+(setq gs-buf-popper-actions
+                           '((Bury-all! . popper--bury-all)
+                              (Open-all! . popper-open-all)))
+@end lisp
+
+@node Auto-select for buffers
+@subsection Auto-select for buffers
+
+Auto-select can be turned on or off with @samp{gs-buf-buffer-auto-select}.
+This does @strong{not apply} to to the @samp{kill} selector.
+
+@lisp
+(setq gs-buf-auto-select t)
+@end lisp
+
+@node The buffer list backend
+@section The buffer list backend
+
+This has continued to evolve and has reached a very flexible state. The
+central functions, @samp{gs-buf-buffer-names} and @samp{gs-buf-buffers} have become
+keyword functions and support numerous options for filtering. Buffer
+names is just a pass through to @samp{gs-buf-buffers}.
+
+@menu
+* Sources::
+* Buffer-type::
+* Buffer type variables::
+* filters.: filters. 
+@end menu
+
+@node Sources
+@subsection Sources
+
+The variable @samp{gs-buf-buffer-source} can be set to @samp{:perspective}, @samp{projectile},
+and @samp{:project}.  Additionally there is @samp{:all} which is the same as nil.
+
+@enumerate
+@item
+@anchor{The keywords}The keywords
+
+
+There are two keywords having to do with the source of the buffer-list.
+Source is the what @samp{Popper} calls groups.  The @samp{gs-buf-buffer-source}
+decides the source for both popper and non-popper-buffers.
+This is only for obtaining the buffer list, nothing else.
+
+Popper can be configured differently but i wouldn't advise it.
+Set the @samp{popper-group-function} to match the @samp{gs-buf-buffer-source}.
+The source in this case is only to generate buffer lists. 
+
+Source is presented as an over-ride only, there is not much need to
+do that as the defaults can be set how you wish.
+
+@itemize
+@item
+@samp{:source}    Sets the source of the buffer list.
+@end itemize
+@end enumerate
+
+@node Buffer-type
+@subsection Buffer-type
+
+The buffer type keyword is essentially a variety of different buffer
+types that we can easily identify. The value is a keyword and can be any
+one of the following.
+
+@itemize
+@item
+@samp{:file} will return only buffers with files.
+@item
+@samp{:file-or-process} will return buffers with files or processes.
+@item
+@samp{:dired} will return buffers with `dired-mode'.
+@item
+@samp{:file-or-dired} will return only buffers with files or Dired.
+@item
+@samp{:shell} will return buffers with a `shell-mode' as defined in the
+@end itemize
+variable @samp{`gs-buf-shell-modes'.}
+@itemize
+@item
+@samp{:repl} will return buffers with a repl-mode as defined in the
+@end itemize
+variable @samp{`gs-buf-repl-modes'}.
+@itemize
+@item
+@samp{:shell-or-repl} will return both shell and repl buffers as above.
+@item
+@samp{:popper} indicates to only show popper buffers.
+@item
+@samp{:special} will return buffers which match the modes listed in
+@end itemize
+@samp{`gs-buf-special-modes-list'}. The default is @samp{`message-mode'}, @samp{`special-mode'}
+and @samp{`backtrace-mode'}. This should include the compile-log and warnings
+as they use the `special-mode'.
+
+@node Buffer type variables
+@subsection Buffer type variables
+
+There are three variables which have bearing on the above buffer-types 
+which can be set as you wish.
+
+@itemize
+@item
+@samp{gs-buf-shell-modes}  The modes which should be filtered as @samp{:shell}
+@item
+@samp{gs-buf-repl-modes}  The modes which should be filtered as @samp{:repl}
+@item
+@samp{gs-buf-special-modes}  The modes which should be filtered as @samp{:special}
+@end itemize
+
+@node filters
+@subsection filters.
+
+There are filters which can be applied after the initial list has been
+defined. These appear as individual keywords.
+The @samp{:in-modes} and @samp{:not-in-modes} filtering work exactly like the filtering
+for @samp{:special}, @samp{:shell},  and @samp{:repl}.
+
+@itemize
+@item
+@samp{:in-modes}    is a list of modes to filter by.
+@item
+@samp{:not-in-modes} The inverse of @samp{:in-modes}.
+@item
+@samp{:in-names}  is a list of names or regular expressions to filter by.
+@item
+@samp{:not-in-names} The inverse of @samp{:in-names}.
+@end itemize
+
+These are all boolean values.  Set them to t as desired.
+@itemize
+@item
+@samp{:not-current} will eliminate the current buffer from the list.
+@item
+@samp{:no-popper}   will filter out any popper buffers in the list.
+@item
+@samp{:not-visible}   will filter out all visible buffers from the list.
+@item
+@samp{:only-visible} will filter out all non-visible buffers from the list."
+@end itemize
+
+@node Buffer select configurations
+@section Buffer select configurations
+
+The variable @samp{gs-buf-configurations} is alist of the above
+parameters to facilitate easily managed buffer lists.  They have in
+addition @samp{:action} and @samp{:action-list} for the @samp{grid-select} This allows for
+a completely functional buffer grid-select to be created from a configuration.
+
+The attributes, @samp{:action} and @samp{:ring-fn} are functions which determine the
+behavior on the buffer selected through grid-select and the ring's
+previous and next command. It so far, mostly used to have different
+behavior for popper buffers in a ring.
+
+Below, notice the function @samp{gs-buf-switch-to-buffer}, this differs from
+the usual @samp{switch-to-buffer} in that if the selected buffer is visible it
+will switch to the window rather than bring the buffer to the current
+window.  Any @samp{:action} can be used as you wish.
+
+It is also sometimes necessary to use a different function for rings.
+The @samp{:ring-fn} is to manage that. The Popper buffer rings need different
+behaviors from being selected or toggled.  There is a default ring
+function set in @samp{gs-buf-ring-switch-fn}  The default is
+@samp{gs-buf-switch-to-buffer} which is perfect for non-popper buffers.
+
+Here are some of the default configurations:
+
+@lisp
+((:name . special)
+ (:action . gs-buf-switch-to-buffer)
+ (:ring-fn . gs-buf-popper-next-prev)
+ (:buffer-type . :special)
+ (:not-current . t))
+
+((:name . popper)
+ (:action . gs-buf-popper-toggle)
+ (:action-list . gs-buf-popper-actions)
+ (:ring-fn . gs-buf-popper-next-prev))
+
+;; non-popper
+
+((:name . files)
+ (:action . gs-buf-switch-to-buffer)
+ (:buffer-type . :file)
+ (:no-popper . t)
+ (:not-current . t))
+
+((:name . dired)
+ (:action . gs-buf-switch-to-buffer)
+ (:buffer-type . :dired)
+ (:no-popper . t)
+ (:not-current . t))
+
+;; The usual give everything list.
+
+((:name . all)
+  (:action . gs-buf-switch-to-buffer)
+  (:action-list . gs-buf-buffer-actions)
+  (:no-popper . t))
+
+@end lisp
+
+@menu
+* Using the configurations::
+* Automatically within a context.: Automatically within a context. 
+* Custom buffer types::
+@end menu
+
+@node Using the configurations
+@subsection Using the configurations
+
+The configurations can be used directly by name by calling the
+function @samp{gs-buf-select}.  This will present a grid-select of
+buffers as always, with which ever configuration you choose.
+
+When called interactively @samp{gs-buf-select} will present a grid
+select of the @samp{configurations} to choose from.
+
+#+begin-src emacs-lisp
+(gs-buf-select-buffer 'all)
+
+(gs-buf-select-buffer 'files)
+#+end@math{_src}
+
+@node Automatically within a context
+@subsection Automatically within a context.
+
+There is another function @samp{gs-buf-auto-select}. This function takes
+no arguments and will decide which configuration to use based on your
+current buffer.  To do this, it uses yet another list.
+@samp{gs-buf-auto-types}.  The type of your buffer is decided
+using the same filter functions used to decide which buffers to list above.
+It sorts your current buffer into one of the following.
+
+@itemize
+@item
+@samp{:file}  - visiting a file.
+@item
+@samp{:process}  - A buffer with a process.
+@item
+@samp{:dired}  - A dired buffer.
+@item
+@samp{:repl}  - A Repl.
+@item
+@samp{:shell}  - A shell.
+@item
+@samp{:special}  - A special mode.
+@end itemize
+
+The job of the map is to say which buffer configuration to use for each
+of these types of buffer.  So if you are visiting a file you can simply
+ask for the auto-select and get a selection of only buffers with files in them.
+
+The mapping can be set by changing the
+@samp{gs-buf-auto-types} to be whatever you like.
+
+Here is the definition of the  @samp{auto-types}
+
+@example
+  '((:file . files)
+    (:process . files-or-processes)
+    (:dired . files-or-dired)
+    (:repl . shells)
+    (:shell . repls)
+    (:special . special)
+    (:popper . popper))
+@end example
+
+To use this mechanism there is both a grid select and ring next and previous.
+
+@lisp
+(gs-buf-auto-select)
+
+(gs-buf-ring-next-auto)
+(gs-buf-ring-previous-auto)
+@end lisp
+
+This can be a  very fast way to switch between buffers or windows
+if using @samp{gs-fun-switch-to-buffer}.
+You can always change that behavior by using @samp{switch-to-buffer} as
+the @samp{:action} instead.  In any case, selecting a different buffer can
+often be two keystrokes or less.
+
+@node Custom buffer types
+@subsection Custom buffer types
+
+It would be rather limiting to only have those six buffer types. It is
+possible to define a custom buffer type based on a
+@samp{configuration}. These are a list of cons in the variable
+@samp{gs-buf-buffer-types}. The key is the type name, and the value is the
+configuration which will identify it.
+
+Here is a configuration for  @samp{org-files} and a new buffer-type for @samp{:org-file}
+that uses it. It identifies buffers which contain a file and are using
+@samp{org-mode}. Finally there is an append to
+@samp{gs-buf-auto-types} which tells the @samp{gs-buf-auto-select}
+function to use the same configuration when visiting org files.
+
+Some configuration values, @samp{:source} and @samp{not-current} have no purpose
+for identifying a type, but do make a difference in the creation of
+buffer lists.
+
+@lisp
+((:name . org-files)
+     (:action . gs-buf-switch-to-buffer)
+     (:buffer-type . :file)
+     (:in-modes . (org-mode))
+     (:no-popper . t)
+     (:not-current . t))
+
+(setq gs-buf-buffer-types
+  '((:org-file . org-files)))
+
+(setq gs-buf-auto-types
+      (append '(:org-file . org-files)
+              gs-buf-auto-types))
+
+@end lisp
+
+When doing automatic buffer selects and rings, the custom buffer types
+will be tested before the less glamorous builtin buffer types. The
+custom buffer types will likely be a subset of one of those types.
+
+@node BUFFER ring configuration
+@section BUFFER ring configuration
+
+The buffer rings are driven by the
+@samp{gs-buf-configurations}. Some settings within the
+configurations are ignored as they make no sense in the context of
+a ring. Rings ignore @samp{:no-current}, @samp{:only-visible} and @samp{:not-visible}.
+
+There is a function, @samp{gs-buf-make-buffer-rings} which will populate
+@samp{gs-buf-buffer-rings} with the current selection of buffers based on
+sources. The names of the rings are the same as the names of the
+configurations. Like select-buffer, they can also be cycled through with
+an automatically selected name, or you can choose to cycle next and
+previous with an explicit name.
+
+The rings must be re-populated in certain situations, particularly if you
+are using @samp{perspective}, @samp{persp-topics}, or @samp{projectile}.
+
+The principle hook to add @samp{gs-buf-make-rings} to is the
+@samp{buffer-list-update-hook}. That will take care of most situations. If you
+are using @samp{perspectives} then it should also be added to the
+@samp{persp-switch-hook}, and if you are using @samp{persp-topics} you should add it
+to the @samp{persp-topics-post-create-hook}. For @samp{projectile} the
+@samp{projectile-after-switch-project} will do the trick.
+
+Choose the hooks you need in order to use the buffer rings.
+@lisp
+(add-hook 'buffer-list-update-hook 'gs-buf-make-buffer-rings)
+(add-hook 'persp-switch-hook 'gs-buf-make-buffer-rings)
+(add-hook 'persp-topics-post-create-hook 'gs-buf-make-buffer-rings)
+(add-hook 'projectile-after-switch-project 'gs-buf-make-buffer-rings)
+@end lisp
+
+@node Summary
+@section Summary
+
+I didn't expect my playing with grid-select and buffer lists to turn
+into something this nice.  It is a very flexible system and it easy
+to grok.  I think it can fill some niches in many configurations to
+make buffer switching and management easier.
+
+Enjoy.
+Zenie.
+
+@bye
