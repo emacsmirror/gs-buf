@@ -449,15 +449,16 @@ Uses current buffer if BUFFER not given."
 ;;------------------------------------------------------------
 
 (cl-defun gs-buf-buffer-grid-select (&key items action action-list
-                                          history-key current-item
-                                          column-width grid-face
-                                          current-face empty-face
-                                          auto-select)
+                                    history-key current-item
+                                    column-width grid-face
+                                    current-face empty-face
+                                    auto-select)
   "A grid select with all the buffer defaults set.
 This way we only really need ITEMS, ACTION and ACTION-LIST as desired.
 See the documentation for the function `grid-select' for all the details
 on the rest. HISTORY-KEY, CURRENT-ITEM, COLUMN-WIDTH, GRID-FACE, CURRENT-FACE,
 EMPTY-FACE and AUTO-SELECT"
+  (interactive)
   (grid-select :items items
                :action action
                ;; get the value of action-list as needed.
