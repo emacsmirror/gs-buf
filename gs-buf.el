@@ -294,7 +294,7 @@ It appends the action item to the action-list if it does not exist."
                (seq-filter
                 (lambda (i) (equal i action-name))
                 (map-keys action-list))))
-        (append action (list action-list))
+        (append (list action) action-list)
       action-list)))
 
 ;; Buffer switching integration: Perspective
