@@ -54,11 +54,8 @@
 ;;; Code:
 
 (require 'grid-select)
-;;(require 'perspective)
-;;(require 'projectile)
 (require 'ring)
 (require 'project)
-;;(require 'popper)
 (require 'f)
 
 (defvar gs-buf-buffer-source nil
