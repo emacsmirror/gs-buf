@@ -61,7 +61,7 @@
 (require 'consult)
 (require 'f)
 
-(defvar gs-buf-buffer-source :perspective
+(defvar gs-buf-buffer-source nil
   "Source to retrieve buffers from.
 Choices are :all :perspective :projectile, :project and nil.
 The default behavior with nil will be :all.")
@@ -756,10 +756,16 @@ Sources are :all or nil, :perspective :projectile and :project."
   (let ((source (or source gs-buf-buffer-source)))
     (cond
      ((equal :all source) (buffer-list))
-     ((equal :perspective source) (persp-get-buffers))
-     ((equal :projectile source) (projectile-project-buffers))
-     ((equal :project source) (project-buffers (project-current)))
-     (t (buffer-list)))) )
+     ((and (fboundp persp-get-buffers)
+           (equal :perspective source))
+      (persp-get-buffers))
+     ((and (fboundp projectile-project-buffers)
+           (equal :projectile source))
+      (projectile-project-buffers))
+     ((and (fboundp project-buffers)
+           (equal :project source))
+      (project-buffers (project-current)))
+     (t (buffer-list)))))
 
 (defun gs-buf-popper-buffers-from-source (&optional source)
   "Get a list of the Popper buffers in the popper group for SOURCE.
