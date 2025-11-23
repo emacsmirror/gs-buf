@@ -319,7 +319,7 @@ It appends the action item to the action-list if it does not exist."
 
 (when (package-installed-p 'popper)
   ;; ;; for the source.
-  ;;(require 'popper)  ;; for the variable warnings. Didn't work.
+  (require 'popper)  ;; for the variables.
   (declare-function popper-group-by-perspective "popper.el")
   (declare-function popper-group-by-projectile "popper.el")
   (declare-function popper-group-by-project "popper.el")
