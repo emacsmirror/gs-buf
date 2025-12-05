@@ -825,7 +825,7 @@ Sources are :all or nil, :perspective :projectile and :project."
            (projectile-mode)
            (equal :projectile source))
       (funcall gs-buf-projectile-source))
-     ((and (fboundp project-buffers)
+     ((and (fboundp 'project-buffers)
            (project-current)
            (equal :project source))
       (project-buffers (project-current)))
