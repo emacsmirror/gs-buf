@@ -304,6 +304,7 @@ It appends the action item to the action-list if it does not exist."
 
   (setf gs-buf-persp-source 'persp-get-buffers))
 
+
 ;; Buffer switching integration: Projectile
 (when (package-installed-p 'projectile)
   (declare-function projectile-project-buffers "projectile.el")
@@ -818,11 +819,13 @@ Sources are :all or nil, :perspective :projectile and :project."
     (cond
      ((equal :all source) (buffer-list))
      ((and (fboundp gs-buf-persp-source)
-           (persp-mode)
+           (boundp 'persp-mode)
+           persp-mode
            (equal :perspective source))
       (funcall gs-buf-persp-source))
      ((and (fboundp gs-buf-projectile-source)
-           (projectile-mode)
+           (boundp 'projectile-mode)
+           projectile-mode
            (equal :projectile source))
       (funcall gs-buf-projectile-source))
      ((and (fboundp 'project-buffers)
