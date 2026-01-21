@@ -846,8 +846,11 @@ The default is to let Popper use it's settings for SOURCE it it's
     (let* ((source (or source gs-buf-buffer-source))
            (group-function
             (cond
-             ((equal :perspective source) #'popper-group-by-perspective)
-             ((equal :projectile source) #'popper-group-by-projectile)
+             ((and (boundp 'persp-mode)
+                   persp-mode
+                   (equal :perspective source)) #'popper-group-by-perspective)
+             ((and (boundp 'projectile-mode)
+                   (equal :projectile source)) #'popper-group-by-projectile)
              ((equal :project source) #'popper-group-by-project)
              (t nil)))
            (group (when group-function
