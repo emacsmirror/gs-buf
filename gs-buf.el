@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1") (perspective "2.20") (popper "0.4.8") (f "0.21.0"))
 ;; Keywords: convenience
 ;; URL: https://codeberg.org/ZeniesQis/gs-buf.git.el
-;; Version: 0.1
+;; Version: 0.2
 ;; SPDX-License-Identifier: GPL-2.0-or-later
 ;; Separator: -
 
@@ -132,19 +132,19 @@ and will call the functions given if chosen.")
      (:ring-fn . gs-buf-popper-next-prev)
      (:no-popper . 0)
      (:buffer-type . :repl))
-    
+
     ((:name . shells)
      (:action . gs-buf-popper-toggle)
      (:ring-fn . gs-buf-popper-next-prev)
      (:no-popper . 0)
      (:buffer-type . :shell))
-    
+
     ((:name . shells-or-repls)
      (:action . gs-buf-popper-toggle)
      (:ring-fn . gs-buf-popper-next-prev)
      (:no-popper . 0)
      (:buffer-type . :shell-or-repl))
-    
+
     ((:name . special)
      (:action . gs-buf-switch-to-buffer)
      (:ring-fn . gs-buf-popper-next-prev)
@@ -157,15 +157,15 @@ and will call the functions given if chosen.")
      (:action-list . gs-buf-popper-actions)
      (:buffer-type . :popper)
      (:ring-fn . gs-buf-popper-next-prev))
-    
+
     ;; non-popper
-    
+
     ((:name . files)
      (:action . gs-buf-switch-to-buffer)
      (:buffer-type . :file)
      (:no-popper . t)
      (:not-current . t))
-    
+
     ((:name . dired)
      (:action . gs-buf-switch-to-buffer)
      (:buffer-type . :dired)
@@ -177,7 +177,7 @@ and will call the functions given if chosen.")
      (:buffer-type . :file-or-dired)
      (:no-popper . t)
      (:not-current . t))
-    
+
     ((:name . files-or-processes)
      (:action . gs-buf-switch-to-buffer)
      (:buffer-type . :file-or-process)
@@ -190,7 +190,7 @@ and will call the functions given if chosen.")
      (:in-modes . (org-mode))
      (:no-popper . t)
      (:not-current . t))
-    
+
     ((:name . all)
      (:action . gs-buf-switch-to-buffer)
      (:action-list . gs-buf-buffer-actions)
@@ -233,7 +233,7 @@ For retrieval of the buffer list:
     (:special . special)
     (:popper . popper)
     (:org-file . org-files))
-  
+
   "A list to associate buffer-type to a buffer-configuration.
 the buffer-type keyword for a key
 and a buffer configuration name for the value.
@@ -244,7 +244,7 @@ name is used to populate the buffer select grid or choose a buffer-ring.")
 
 (defvar gs-buf-buffer-types
   '((:org-file . org-files))
-  
+
   "Define new types to identify the type of buffer you are visiting.
 The key is a unique keyword to use in `gs-buf-auto-types'
 The value is a name in the `gs-buf-configurations' list.
@@ -324,7 +324,7 @@ It appends the action item to the action-list if it does not exist."
   (declare-function popper-group-by-perspective "popper.el")
   (declare-function popper-group-by-projectile "popper.el")
   (declare-function popper-group-by-project "popper.el")
-  
+
   ;; (setq gs-buf-popper-buried popper-buried-popup-alist)
   ;; (setq gs-buf-popper-open popper-open-popup-alist )
 
@@ -399,7 +399,7 @@ continue parameter. But that parameter recurses and maintains the
 original list. It doesn't know the list has changed outside of it's
 little world. So we recurse here."
   (interactive)
-  
+
   (message "Kill Buffers")
   (when (grid-select :items (gs-buf-buffer-names
                              :source source
@@ -689,7 +689,7 @@ NOT-CURRENT will eliminate the current buffer from the list.
 NO-POPPER will filter out any popper buffers in the list.
 NOT-VISIBLE will filter out all visible buffers from the list.
 ONLY-VISIBLE will filter out all non-visible buffers from the list."
-  
+
   (let* ((buffers (gs-buf-buffers-from-source source)))
 
     (gs-buf-filter-buffers buffers
@@ -755,7 +755,7 @@ NOT-CURRENT will eliminate the current buffer from the list.
 NO-POPPER will filter out any popper buffers in the list.
 NOT-VISIBLE will filter out all visible buffers from the list.
 ONLY-VISIBLE will filter out all non-visible buffers from the list."
-  
+
   (let* ((no-popper (or no-popper gs-buf-no-popper))
          (no-popper (if (eq buffer-type :popper) 0 no-popper))
          (no-popper (if (and no-popper
@@ -846,8 +846,7 @@ The default is to let Popper use it's settings for SOURCE it it's
     (let* ((source (or source gs-buf-buffer-source))
            (group-function
             (cond
-             ((and (boundp 'persp-mode)
-                   persp-mode
+             ((and (bound-and-true-p persp-mode)
                    (equal :perspective source)) #'popper-group-by-perspective)
              ((and (boundp 'projectile-mode)
                    (equal :projectile source)) #'popper-group-by-projectile)
@@ -855,7 +854,7 @@ The default is to let Popper use it's settings for SOURCE it it's
              (t nil)))
            (group (when group-function
                     (funcall group-function))))
-      
+
       ;; Get them by group and add in the open ones.
       (append
        (mapcar #'cdr
@@ -1121,7 +1120,7 @@ ONLY-VISIBLE AND NOT-CURRENT see the documentation for `gs-buf-buffers'."
                    (if (eq 1 (length buffer-list))
                        (car buffer-list)
                      nil))))
-    
+
     (if (not buffer)
         (if grid-select
             (grid-select :items buffer-list)
@@ -1144,7 +1143,7 @@ accorindingly."
                                   :not-current t
                                   :not-visible t
                                   :grid-select grid-select)))
-      
+
       (when buffer
         (if (buffer-live-p (get-buffer buffer))
             (display-buffer buffer)
@@ -1163,7 +1162,7 @@ Choices will be filter according to BUFFER-TYPE if given."
                                   :only-visible t
                                   :grid-select grid-select))
            (window (get-buffer-window buffer)))
-      
+
       (when window
         (popper--delete-popup (get-buffer-window buffer))))))
 
@@ -1179,7 +1178,7 @@ Choices will be filter in accordance with BUFFER-TYPE."
                                   :only-visible t
                                   :grid-select grid-select))
            (window (get-buffer-window buffer)))
-      
+
       (if window
           (popper--delete-popup window)
         (gs-buf-popper-open buffer)))))
