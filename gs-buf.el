@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1") (perspective "2.20") (popper "0.4.8") (f "0.21.0"))
 ;; Keywords: convenience
 ;; URL: https://codeberg.org/ZeniesQis/gs-buf.git.el
-;; Version: 0.2
+;; Version: 0.3
 ;; SPDX-License-Identifier: GPL-2.0-or-later
 ;; Separator: -
 
@@ -819,13 +819,11 @@ Sources are :all or nil, :perspective :projectile and :project."
     (cond
      ((equal :all source) (buffer-list))
      ((and (fboundp gs-buf-persp-source)
-           (boundp 'persp-mode)
-           persp-mode
+           (bound-and-true-p persp-mode)
            (equal :perspective source))
       (funcall gs-buf-persp-source))
      ((and (fboundp gs-buf-projectile-source)
-           (boundp 'projectile-mode)
-           projectile-mode
+           (bound-and-true-p projectile-mode)
            (equal :projectile source))
       (funcall gs-buf-projectile-source))
      ((and (fboundp 'project-buffers)
