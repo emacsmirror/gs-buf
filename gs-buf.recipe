@@ -1,0 +1,3 @@
+(gs-buf
+ :fetcher codeberg
+ :repo "ZeniesQis/gs-buf.git")

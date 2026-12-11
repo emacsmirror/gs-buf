@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1") (perspective "2.20") (popper "0.4.8") (f "0.21.0"))
 ;; Keywords: convenience
 ;; URL: https://codeberg.org/ZeniesQis/gs-buf.git.el
-;; Version: 0.3
+;; Version: 0.4
 ;; SPDX-License-Identifier: GPL-2.0-or-later
 ;; Separator: -
 
