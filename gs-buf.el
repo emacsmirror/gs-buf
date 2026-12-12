@@ -3,10 +3,10 @@
 ;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
 ;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
 ;;
-;; Package-Requires: ((emacs "29.1") (perspective "2.20") (popper "0.4.8") (f "0.21.0"))
+;; Package-Requires: ((emacs "29.1") (grid-select "0.9")(perspective "2.20") (popper "0.4.8") (f "0.21.0"))
 ;; Keywords: convenience
 ;; URL: https://codeberg.org/ZeniesQis/gs-buf.git.el
-;; Version: 0.4
+;; Version: 0.5
 ;; SPDX-License-Identifier: GPL-2.0-or-later
 ;; Separator: -
 

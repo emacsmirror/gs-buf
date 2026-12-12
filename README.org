@@ -25,6 +25,15 @@ as rings.   Both lists and rings can be chosen by name, and there is
 also a mechanism to auto-select them based on the buffer you are
 currently visiting.
 
+
+** Installation.
+
+GS-buf is available on my =Zelpa= package archive.
+Follow the directions here at [[https://zeniesqis.codeberg.page/zelpa/][ZeniesQis.codeberg.page/zelpa]]
+to add it to your =package-archives-alist=.
+
+Then install as normal using =package-install=, =list-packages= or =use-package=.
+
 ** Using GS-buf
 
 To use =gs-buf= put it into your load-path and require it.
@@ -105,7 +114,7 @@ easy to kill multiple buffers.
 ** Buffer Lists
 
 This system provides an easy way to get many different buffer lists
-from different sources easily. 
+from different sources easily.
 
 Here are the functions you will want to use if making buffer lists
 is something you need.
@@ -145,7 +154,7 @@ being visited.  So if you are visiting a file, you get a ring of file buffers.
 
 - =:gs-buf-previous-ring-buffer=
 - =:gs-buf-next-ring-buffer=
-  
+
 - =:gs-buf-auto-previous-ring-buffer=
 - =:gs-buf-auto-next-ring-buffer=
 
@@ -191,7 +200,7 @@ selection faster, sometimes instant,  for the other, smaller lists.
 - Popper!    Go to  a select grid of popper buffers.
 - Find!        An interactive =find-file=.
 - Kill!          Go to select grid where selections are killed
-- Consult!  Open =consult-buffer=.   
+- Consult!  Open =consult-buffer=.
 
 The popper buffer select has different actions, which include Bury-all!
 and Open-all! actions. The default popper configuration also uses toggle
@@ -237,13 +246,13 @@ This is only for obtaining the buffer list, nothing else.
 
 Popper can be configured differently but i wouldn't advise it.
 Set the =popper-group-function= to match the =gs-buf-buffer-source=.
-The source in this case is only to generate buffer lists. 
+The source in this case is only to generate buffer lists.
 
 Source is presented as an over-ride only, there is not much need to
 do that as the defaults can be set how you wish.
 
 - =:source=    Sets the source of the buffer list.
-  
+
 *** Buffer-type
 
 The buffer type keyword is essentially a variety of different buffer
@@ -267,7 +276,7 @@ as they use the `special-mode'.
 
 *** Buffer type variables
 
-There are three variables which have bearing on the above buffer-types 
+There are three variables which have bearing on the above buffer-types
 which can be set as you wish.
 
 - =gs-buf-shell-modes=  The modes which should be filtered as =:shell=

@@ -14,7 +14,7 @@
 @finalout
 @titlepage
 @title 
-@author Erica Lina Qi
+@author Erica Lina Qi (Zenie) <EricaLinaQi@@posteo.com>
 @end titlepage
 
 @contents
@@ -33,6 +33,7 @@
 GS-Buf
 
 * Introduction::
+* Installation.: Installation. 
 * Using GS-buf::
 * Buffer Select Grids.: Buffer Select Grids. 
 * Buffer Lists::
@@ -87,6 +88,7 @@ buffers from configurable sources and filters@comma{} using grid-select and ring
 
 @menu
 * Introduction::
+* Installation.: Installation. 
 * Using GS-buf::
 * Buffer Select Grids.: Buffer Select Grids. 
 * Buffer Lists::
@@ -118,6 +120,15 @@ generated. The buffer rings are a mirror of the configurations realized
 as rings.   Both lists and rings can be chosen by name@comma{} and there is
 also a mechanism to auto-select them based on the buffer you are
 currently visiting.
+
+@node Installation
+@section Installation.
+
+GS-buf is available on my @samp{Zelpa} package archive.
+Follow the directions here at @uref{https://zeniesqis.codeberg.page/zelpa/, ZeniesQis.codeberg.page/zelpa}
+to add it to your @samp{package-archives-alist}.
+
+Then install as normal using @samp{package-install}@comma{} @samp{list-packages} or @samp{use-package}.
 
 @node Using GS-buf
 @section Using GS-buf
